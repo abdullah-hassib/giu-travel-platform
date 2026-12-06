@@ -70,6 +70,8 @@ Guests go to `/login?returnTo=...` preserving path/query/hash. `safeReturnUrl` r
 
 ## Stable imports and teammate extensions
 
+The shared visual identity uses the German flag's black, red and gold with warm neutral surfaces. Local original SVG Alpine/Berlin postcards, a passport stamp and boarding-pass motif provide travel character without external asset calls. Decorative flight-path, entrance and ticket animations finish within five seconds; hover feedback follows user interaction. `prefers-reduced-motion` disables decorative motion. Keep these shared tokens across account and future domain pages. Illustrated destinations are editorial decoration, not search options, reference datasets or booking results.
+
 All `@/` imports resolve to `frontend/src/`. Use these paths across feature branches:
 
 | Import | Purpose |

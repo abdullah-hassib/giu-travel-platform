@@ -143,14 +143,14 @@ test("confirmed logout clears both cookies and updates the other tab", async ({ 
 });
 
 test("public/login shells fit mobile and desktop and expose keyboard navigation", async ({ page }, testInfo) => {
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const path of ["/", "/login"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: false })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath(`${width}-${path === "/" ? "home" : "login"}.png`), fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`${width}-${path === "/" ? "home" : "login"}.png`), fullPage: true, animations: "disabled" });
     }
   }
   await page.goto("/");
@@ -158,6 +158,16 @@ test("public/login shells fit mobile and desktop and expose keyboard navigation"
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("travel artwork respects reduced motion and remains visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const postcard = page.locator(".postcard-alps");
+  await expect(postcard).toBeVisible();
+  expect(await postcard.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  expect(await page.locator(".scene-plane").first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await expect(page.getByRole("link", { name: "Your journey starts here" })).toBeVisible();
 });
 
 test("identity service failure shows recovery, hides private content and does not pretend guest login", async ({ page }) => {

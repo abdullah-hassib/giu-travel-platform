@@ -12,9 +12,9 @@ Environment: Windows, Node **24.21.0**, npm **11.19.0**, Next.js **16.5.0**, Rea
 | Fresh `npm ci` with final lockfile | Passed; 359 packages installed, 360 audited, zero reported vulnerabilities. |
 | `npm run lint` | Passed with `--max-warnings=0`. |
 | `npm run typecheck` | `next typegen` and strict `tsc --noEmit` passed. |
-| `npm test` | **29 passed**: 13 transport/contract checks and 16 Chromium checks, no retries. Final complete run exited 0 in 19.9 seconds. |
+| `npm test` | **30 passed** after the approved German-flag travel redesign: 13 transport/contract checks and 17 Chromium checks, no retries. Complete run exited 0 in 24.9 seconds. |
 | `npm run build` after tests | Passed, restoring the normal `http://localhost:3000` rewrite. All H1 shells built successfully. |
-| Visual review | Inspected public/login screenshots at 390 and 1440 pixels; overflow and keyboard skip-link checks passed. |
+| Visual review | Responsive/overflow checks passed at 320, 390, 768 and 1440 pixels. Inspected redesigned public/login screenshots, including phone/tablet/desktop views; keyboard skip-link and reduced-motion checks passed. |
 
 Npm reports the upstream ESLint 9 deprecation notice. Version 9.39.5 is used to satisfy all current Next configuration plugin peer ranges; ESLint 10 was evaluated and removed because several plugins do not declare support. No force/legacy-peer-deps setting is required. The actual final lint command has no warnings. Dependency audit is a point-in-time result, not a security guarantee.
 
@@ -33,6 +33,8 @@ The tests use a real production Next server on **localhost:3101**, externally re
 - A failed identity service displays retry/sign-in recovery instead of private content or a fabricated guest/success response. API errors handle string/list messages, network failures, HTML proxy errors, JSON and 204.
 
 Early runs identified and corrected a competing logout redirect. Test corrections scoped the error alert away from Next's route announcer and removed an unrelated navigation-during-refresh race from the role-denial setup. The reported result is the final full passing run, not those earlier failures.
+
+The subsequent user-requested visual revision replaces the original green theme with black/red/gold tokens, illustrated travel postcards and finite decorative animations. No authentication/API behavior or backend code changed. Original SVG/CSS assets require no Higgsfield service, account, external image host or additional dependencies.
 
 ## Explicitly unverified / later scope
 
