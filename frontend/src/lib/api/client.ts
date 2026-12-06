@@ -1,0 +1,85 @@
+"use client";
+
+import { canRefresh, publishSession, withSessionLock } from "../auth/coordination";
+import { ApiError, responseError } from "./errors";
+
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+  json?: unknown;
+  body?: FormData;
+  signal?: AbortSignal;
+  access?: "public" | "session";
+}
+
+export interface TransportDependencies {
+  fetch: typeof fetch;
+  lock: <T>(work: () => Promise<T>) => Promise<T>;
+  canRefresh: () => boolean;
+  notify: (event: "changed" | "expired" | "uncertain") => void;
+}
+
+export function apiPath(path: string): string {
+  if (!path.startsWith("/") || path.startsWith("//") || /[\\\s#]/.test(path) ||
+      /%2f|%5c|%00|%0a|%0d/i.test(path) || path === "/api" || path.startsWith("/api/")) {
+    throw new Error("Use an API-relative path such as /auth/me.");
+  }
+  const url = new URL(`/api${path}`, "https://giu.invalid");
+  if (!url.pathname.startsWith("/api/")) throw new Error("The request must remain inside /api.");
+  return `${url.pathname}${url.search}`;
+}
+
+export function createApiClient(deps: TransportDependencies) {
+  async function send(path: string, options: RequestOptions): Promise<Response> {
+    if (options.json !== undefined && options.body) throw new Error("Choose JSON or FormData, not both.");
+    try {
+      return await deps.fetch(apiPath(path), {
+        method: options.method ?? "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
+        headers: { Accept: "application/json", ...(options.json !== undefined ? { "Content-Type": "application/json" } : {}) },
+        body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
+        signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") throw error;
+      throw new ApiError(0, {}, "Unable to reach the service. Check your connection and try again.");
+    }
+  }
+
+  async function read<T>(response: Response): Promise<T> {
+    if (!response.ok) throw await responseError(response);
+    if (response.status === 204) return undefined as T;
+    try { return await response.json() as T; }
+    catch { throw new ApiError(502, {}, "The service returned an unreadable response."); }
+  }
+
+  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    apiPath(path); // Reject invalid paths before network or refresh handling.
+    const execute = async () => {
+      let response = await send(path, options);
+      const authEndpoint = /^\/auth\/(login|logout|refresh)(?:\?|$)/.test(path);
+      if (response.status === 401 && options.access !== "public" && !authEndpoint) {
+        if (!deps.canRefresh()) {
+          deps.notify("expired");
+          throw await responseError(response);
+        }
+        // Never retry refresh, even after transport/5xx failure: rotation may have committed.
+        let refreshed: Response;
+        try { refreshed = await send("/auth/refresh", { method: "POST" }); }
+        catch (error) { deps.notify("uncertain"); throw error; }
+        if (!refreshed.ok) {
+          deps.notify(refreshed.status === 401 ? "expired" : "uncertain");
+          throw await responseError(refreshed);
+        }
+        response = await send(path, options); // Exactly one retry of the original request.
+        if (response.status === 401) deps.notify("expired");
+      }
+      return read<T>(response);
+    };
+    return options.access === "public" ? execute() : deps.lock(execute);
+  }
+
+  return { request };
+}
+
+export const api = createApiClient({
+  fetch: (...args) => fetch(...args), lock: withSessionLock, canRefresh, notify: publishSession,
+});
