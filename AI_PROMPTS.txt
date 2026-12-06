@@ -279,3 +279,13 @@ Prompt / request (chronological paraphrase): Make the frontend more appealing an
 How AI output was used: Reworked the landing/login design and shared tokens in black, red and gold. Added original local SVG Alpine/Berlin postcards, passport/boarding-pass motifs, flight-path and entrance animations, hover feedback and reduced-motion overrides. Kept decorative destinations separate from reference selectors or real booking data. Preserved auth/client/backend behavior and existing local files. No external image/video service, private configuration or new dependency was used.
 Verification and limits: Lint and strict TypeScript passed; all 30 controlled checks passed (13 contracts, 17 Chromium), including auth/proxy regression, 320/390/768/1440px overflow and reduced-motion coverage. Reviewed rendered screenshots. Production build restored after fixture testing. Live NestJS/Atlas/HTTPS acceptance remains unverified and requires the previously documented approval. Follow-up commit belongs to the existing H1 PR #57.
 ================================================
+
+================================================
+Date: 2026-12-06
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H1 / #50, GEN-14/15/16/17 layout follow-up
+Prompt / request (chronological paraphrase): Change the repeated template/card layout and use Higgsfield. After access failures, explicitly chose to wait for Higgsfield while independent layout work continued.
+How AI output was used: Replaced the landing card grid with a full-width landscape hero, editorial travel narrative and city panorama. Added an independent full-screen split sign-in composition without the public header/footer; retained shared guarded workspaces and German flag tokens. Adapted responsive/reduced-motion tests for the new compositions. Plugin discovery found Higgsfield installed but its generation tools were absent; browser/native-browser access failed. No Higgsfield asset was generated, purchased or substituted under that name. Existing local illustrations remain temporary pending access.
+Verification and limits: Lint/strict TypeScript and all 30 controlled checks passed, including responsive layouts at 320/390/768/1440px, separate login landmarks, reduced motion and auth/proxy regression. Reviewed rendered mobile/desktop screenshots. Normal production build restored after fixture testing. Higgsfield integration remains deferred by user choice. No backend files, private environment contents, real NestJS account flows or payment operations were involved.
+================================================

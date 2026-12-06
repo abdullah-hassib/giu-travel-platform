@@ -148,7 +148,14 @@ test("public/login shells fit mobile and desktop and expose keyboard navigation"
     for (const path of ["/", "/login"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: false })).toBeVisible();
+      if (path === "/") {
+        await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: false })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "A different place. A different perspective." })).toBeVisible();
+      } else {
+        await expect(page.getByRole("banner")).toHaveCount(0);
+        await expect(page.getByRole("contentinfo")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`${width}-${path === "/" ? "home" : "login"}.png`), fullPage: true, animations: "disabled" });
     }
@@ -163,7 +170,7 @@ test("public/login shells fit mobile and desktop and expose keyboard navigation"
 test("travel artwork respects reduced motion and remains visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const postcard = page.locator(".postcard-alps");
+  const postcard = page.locator(".destination-stage");
   await expect(postcard).toBeVisible();
   expect(await postcard.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   expect(await page.locator(".scene-plane").first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");

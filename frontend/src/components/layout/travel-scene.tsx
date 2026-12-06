@@ -1,6 +1,6 @@
 // Original local vector artwork: no remote image or video service required.
 export function TravelScene({ city = false }: { city?: boolean }) {
-  return <svg viewBox="0 0 600 640" fill="none" aria-hidden="true" className="destination-scene">
+  return <svg viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" className="destination-scene">
     <rect width="600" height="640" fill={city ? "#e9a443" : "#e6d8b3"} />
     <circle cx="425" cy="150" r="84" fill="#ffcf45" />
     <path d="M0 182C110 135 170 226 300 178S480 100 600 145V0H0Z" fill="#fff5d5" opacity=".25" />

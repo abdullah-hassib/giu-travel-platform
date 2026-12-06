@@ -12,7 +12,7 @@ Environment: Windows, Node **24.21.0**, npm **11.19.0**, Next.js **16.5.0**, Rea
 | Fresh `npm ci` with final lockfile | Passed; 359 packages installed, 360 audited, zero reported vulnerabilities. |
 | `npm run lint` | Passed with `--max-warnings=0`. |
 | `npm run typecheck` | `next typegen` and strict `tsc --noEmit` passed. |
-| `npm test` | **30 passed** after the approved German-flag travel redesign: 13 transport/contract checks and 17 Chromium checks, no retries. Complete run exited 0 in 24.9 seconds. |
+| `npm test` | **30 passed** after the editorial/independent-login layout revision: 13 transport/contract checks and 17 Chromium checks, no retries. Complete run exited 0 in 22.9 seconds. |
 | `npm run build` after tests | Passed, restoring the normal `http://localhost:3000` rewrite. All H1 shells built successfully. |
 | Visual review | Responsive/overflow checks passed at 320, 390, 768 and 1440 pixels. Inspected redesigned public/login screenshots, including phone/tablet/desktop views; keyboard skip-link and reduced-motion checks passed. |
 
@@ -34,7 +34,7 @@ The tests use a real production Next server on **localhost:3101**, externally re
 
 Early runs identified and corrected a competing logout redirect. Test corrections scoped the error alert away from Next's route announcer and removed an unrelated navigation-during-refresh race from the role-denial setup. The reported result is the final full passing run, not those earlier failures.
 
-The subsequent user-requested visual revision replaces the original green theme with black/red/gold tokens, illustrated travel postcards and finite decorative animations. No authentication/API behavior or backend code changed. Original SVG/CSS assets require no Higgsfield service, account, external image host or additional dependencies.
+The user-requested visual revisions replace the original green theme with black/red/gold tokens and finite decorative animations. The current public layout uses a full-width landscape hero and editorial journey section, with an independent full-screen sign-in layout. Tests verify the public header/footer are absent on login and preserve all auth/refresh behavior. No backend or authentication API changes occurred. Higgsfield was discovered as installed but offered no generation tools in this session; browser and native-browser access attempts failed. The user explicitly chose to wait for Higgsfield access. Existing local illustrations remain temporary artwork; no Higgsfield generation, service charge or new asset integration is claimed.
 
 ## Explicitly unverified / later scope
 

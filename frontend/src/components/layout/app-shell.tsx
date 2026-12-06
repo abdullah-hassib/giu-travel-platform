@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth/session-provider";
 import { ROLE_LABELS, roleHome } from "@/lib/auth/routes";
@@ -19,6 +20,7 @@ export function Brand() {
 // headerActions is Omar's future NotificationBell slot. It ships empty in H1.
 export function AppShell({ children, headerActions }: { children: ReactNode; headerActions?: ReactNode }) {
   const auth = useAuth();
+  const pathname = usePathname();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +34,7 @@ export function AppShell({ children, headerActions }: { children: ReactNode; hea
     catch (failure) { setError(errorMessage(failure)); }
     finally { setPending(false); }
   }
+  if (pathname === "/login") return <><a className="skip-link" href="#main-content">Skip to content</a><main id="main-content" tabIndex={-1}>{children}</main></>;
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header"><div className="container header-inner">

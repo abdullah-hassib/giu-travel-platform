@@ -70,7 +70,7 @@ Guests go to `/login?returnTo=...` preserving path/query/hash. `safeReturnUrl` r
 
 ## Stable imports and teammate extensions
 
-The shared visual identity uses the German flag's black, red and gold with warm neutral surfaces. Local original SVG Alpine/Berlin postcards, a passport stamp and boarding-pass motif provide travel character without external asset calls. Decorative flight-path, entrance and ticket animations finish within five seconds; hover feedback follows user interaction. `prefers-reduced-motion` disables decorative motion. Keep these shared tokens across account and future domain pages. Illustrated destinations are editorial decoration, not search options, reference datasets or booking results.
+The shared visual identity uses the German flag's black, red and gold with warm neutral surfaces. The public homepage uses a full-width landscape hero and editorial journey section instead of a repeated card grid. Login uses its own full-screen split layout without the public header/footer; workspace pages retain shared navigation. Local original Alpine/Berlin SVG artwork remains in place while Higgsfield generation access is pending, as requested by the user. No Higgsfield asset is claimed generated or integrated. Decorative flight-path and landscape animations finish within five seconds; hover feedback follows user interaction. `prefers-reduced-motion` disables decorative motion. Keep these shared tokens across future domain pages. Illustrated destinations are editorial decoration, not reference selectors or booking results.
 
 All `@/` imports resolve to `frontend/src/`. Use these paths across feature branches:
 
