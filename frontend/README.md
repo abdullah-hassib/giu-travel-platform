@@ -1,6 +1,8 @@
-# H1 frontend foundation
+# GIU Travel frontend — H1 foundation and H3 checkout
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1. This slice provides the shared Next.js App Router / React / strict TypeScript foundation, minimal login/logout, real API-based session identity and guarded role-home shells. It does not implement registration/profile/password forms, administration CRUD, checkout, itineraries or other owners' feature pages. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, minimal login/logout, real API-based session identity and guarded role-home shells. [Issue #52](https://github.com/abdullah-hassib/giu-travel-platform/issues/52), H3, adds shared flight/hotel policy acceptance, Stripe test-mode checkout, and owner payment/refund status. The NestJS backend is unchanged. H2 accounts (PR #59) and Adham's flight pages (PR #58) remain separate work; this branch does not merge or duplicate them, administration CRUD, itineraries or other owners' pages.
+
+See [the H3 checkout integration contract and verification notes](docs/CHECKOUT.md) for teammate imports, lifecycle, environment setup and remaining real-backend acceptance.
 
 ## Install and run
 
@@ -14,6 +16,8 @@ npm run dev
 Open **http://localhost:3001**. NestJS remains **http://localhost:3000**, with Swagger at http://localhost:3000/api/docs. Start the backend separately using [its existing instructions](../backend/README.md). Keep the same browser hostname throughout; do not mix localhost and 127.0.0.1. H1 does not start or modify Atlas, seed accounts or create private configuration.
 
 The default upstream needs no environment file. `API_PROXY_ORIGIN` may select another HTTP(S) origin when starting/building Next; it is server-side configuration, without `NEXT_PUBLIC_`. The placeholder [environment template](.env.example) contains no credentials. Never copy backend secrets into this frontend. Next rewrites are fixed in the **build**: rebuild after changing the upstream for `npm start`.
+
+For checkout, configure **only** a Stripe test-mode public key as `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in your private frontend environment or build environment. It is deliberately public browser configuration. Missing keys, live keys and secret-key prefixes disable payment initialization. Never copy `STRIPE_SECRET_KEY` or `STRIPE_WEBHOOK_SECRET` into Next.js. Rebuild after changing the public key. No key is supplied by this repository, and this work does not read or create private environment files.
 
 ```powershell
 npm run lint
@@ -90,6 +94,9 @@ All `@/` imports resolve to `frontend/src/`. Use these paths across feature bran
 | `@/components/ui/status` | `Alert` (info/success/error), `PageState` (empty/error/loading), `Skeleton`. |
 | `@/components/ui/confirm-dialog` | Native modal, safe initial focus/Escape/focus restore; caller controls open/pending/errors and invokes real mutation. |
 | `@/components/ui/pagination` | Server-meta Previous/Next; preserve filters; default business page size remains 10. |
+| `@/lib/checkout/navigation` | `checkoutPath(type, bookingId, returnTo?)` for a real server-created hold; safe internal return URL. |
+| `@/lib/checkout/contracts` | Runtime-validated `BookingType`, `PolicyReview`, `Payment`, `Refund` and shared public projections. |
+| `@/components/checkout/payment-summary` | `PaymentSummary({ payment, booking })`, `RefundSummary({ refund })`; present only validated, owned backend data. |
 
 ```tsx
 "use client";
@@ -102,7 +109,7 @@ import { SessionGuard } from "@/components/auth/session-guard";
 // A domain form owns its validation, mutation, success state and confirmation dialog.
 ```
 
-Use the global CSS tokens/utilities in `src/app/globals.css`; do not introduce another palette, root shell, transport, token store or independent component library. Scoped domain CSS is welcome. System fonts avoid a build-time font-network dependency. Mobile navigation wraps or scrolls within its container, and reduced motion, skip link, labels, focus outlines and native dialog keyboard handling are included. Kuwaity owns reference selectors; there are no duplicate location/currency lists here. Checkout/booking routes require a later agreed cross-owner contract and are not established by H1.
+Use the global CSS tokens/utilities in `src/app/globals.css`; do not introduce another palette, root shell, transport, token store or independent component library. Scoped domain CSS is welcome. System fonts avoid a build-time font-network dependency. Mobile navigation wraps or scrolls within its container, and reduced motion, skip link, labels, focus outlines and native dialog keyboard handling are included. Kuwaity owns reference selectors; there are no duplicate location/currency lists here. H3 establishes `/checkout/[type]/[bookingId]`, `/payments/[id]` and `/refunds/[id]`; booking creation and cancellation stay with MK/Adham. Their callers should use the documented helper after validating their own real booking response, without inventing an envelope or booking ID.
 
 ## Controlled verification versus live acceptance
 
@@ -111,9 +118,11 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Screenshots use public/login shells only and are ignored.
+Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. H3 intercepts the Stripe.js script in Playwright with a test-only boundary stub while the application imports official Stripe packages. The fixture's settlement transition models a webhook result; it does not deliver or verify a signed Stripe webhook. Test traces/videos are off. Screenshots use public/login or synthetic checkout data only and are ignored.
 
 Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
+
+H3 adds both booking types, exact policy/payment bodies, stale acceptance, expiry, decline/retry, duplicate clicks, backend reuse after reload, null secrets, processing, required-action and network outcomes, refund states, owner/role denials and mobile layouts. The complete suite has **57 checks: 20 contract and 37 Chromium**. Real Stripe Elements networking, card authentication/3DS and genuine NestJS/webhook settlement are not verified by these fixtures; see [H3 acceptance limits](docs/CHECKOUT.md#verification).
 
 `npm test` temporarily builds with the fixture upstream. Afterward, **run `npm run build` again** to restore the normal localhost:3000 production target before `npm start`. `npm run dev` always reads the normal current configuration. Optional `test:contracts` / `test:browser` select subsets (both still start the isolated servers).
 

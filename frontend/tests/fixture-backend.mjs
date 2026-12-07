@@ -2,6 +2,7 @@
 // Cookie flags/paths, envelopes and role codes mirror the inspected NestJS source.
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
+import { handleCheckout } from "./checkout-fixture.mjs";
 
 const sessions = new Map();
 let counters = { refresh: 0, refreshActive: 0, maxRefreshActive: 0 };
@@ -28,6 +29,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 createServer(async (request, response) => {
   const path = new URL(request.url, "http://fixture.invalid").pathname;
   const { cookies, session } = findSession(request);
+  if (await handleCheckout(request, response, session, cookies)) return;
   if (path === "/api/health/live") return json(response, 200, { status: "ok" });
   if (path === "/api/auth/login" && request.method === "POST") {
     let raw = "";

@@ -426,3 +426,36 @@ main { min-height: calc(100dvh - 195px); }
   .auth-form-side .login-card { padding-block: 0 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .destination-stage { animation: none; } }
+
+/* H3 shared owner checkout and status views. */
+.checkout-page { padding-block: 45px 65px; }
+.checkout-page > h1 { font-size: clamp(2.5rem,4vw,3.5rem); margin-block: 16px; }
+.checkout-page > .lead { font-size: .9rem; margin-bottom: 28px; overflow-wrap: anywhere; }
+.checkout-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 28px; align-items: start; }
+.checkout-main { display: grid; gap: 24px; min-width: 0; }
+.checkout-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; min-width: 0; overflow-wrap: anywhere; }
+.checkout-panel h2 { font-size: 1.6rem; margin-bottom: 20px; }
+.checkout-panel h3 { font-size: 1.1rem; margin-block: 24px 10px; letter-spacing: -.02em; }
+.checkout-panel p, .checkout-panel li { font-size: .9rem; }
+.checkout-panel > .alert { margin-block: 16px; }
+.checkout-sidebar { position: sticky; top: 25px; }
+.checkout-sidebar p { margin-block: 18px; }
+.checkout-total { font-size: 2rem; font-weight: 500; }
+.checkout-total small { font-size: .75rem; }
+.checkout-sidebar .actions { align-items: stretch; flex-direction: column; margin-bottom: 22px; }
+.checkout-facts { display: grid; gap: 12px; margin-block: 20px; }
+.checkout-facts > div { display: flex; gap: 20px; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.checkout-facts dt { color: var(--muted); font-size: .8rem; flex-shrink: 0; }
+.checkout-facts dd { margin: 0; font-size: .85rem; text-align: right; overflow-wrap: anywhere; }
+.checkout-consent { display: flex; gap: 12px; align-items: start; font-size: .9rem; margin-bottom: 22px; }
+.checkout-consent input { margin-top: 5px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--brand); }
+.baggage-row { padding-block: 12px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.checkout-page > .actions { margin-top: 25px; }
+@media (max-width:700px) {
+  .checkout-grid { grid-template-columns: 1fr; gap: 20px; }
+  .checkout-sidebar { position: static; grid-row: 1; }
+  .checkout-panel { padding: 20px; }
+  .checkout-page { padding-block: 30px; }
+  .checkout-facts > div { gap: 10px; }
+  .checkout-facts dt { flex-shrink: 1; min-width: 70px; }
+}
