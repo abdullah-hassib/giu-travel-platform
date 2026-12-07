@@ -32,7 +32,11 @@ import {
 
 import { CreateFlightDto } from './dto/create-flight.dto';
 import { FlightsService } from './flights.service';
-import { FlightViewDto } from './dto/flight-view.dto';
+import {
+  AssignedFlightsPageDto,
+  AssignedFlightsQueryDto,
+  FlightViewDto,
+} from './dto/flight-view.dto';
 
 @ApiTags('Flights')
 @Controller('flights')
@@ -60,6 +64,18 @@ export class FlightsController {
   })
   search(@Query() query: FlightSearchDto) {
     return this.searchService.search(query);
+  }
+
+  @Get('assigned')
+  @Header('Cache-Control', 'no-store')
+  @Authenticated('airline_moderator')
+  @ApiOkResponse({ type: AssignedFlightsPageDto })
+  @ApiOperation({ summary: 'List flights for the authenticated moderator’s assigned airline' })
+  assigned(
+    @Query() query: AssignedFlightsQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.flightsService.listAssigned(request.authUser.id, query.page);
   }
 
   @Get(':id')

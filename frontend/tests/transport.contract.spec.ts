@@ -81,6 +81,36 @@ test("JSON, 204, validation list and non-JSON proxy errors are handled safely", 
   expect(h.calls[1].init?.body).toBe('{"title":"test"}');
   await expect(h.api.request("/thing")).rejects.toMatchObject({ message: "The service is unavailable. Please try again shortly." });
 });
+test("private PDF downloads preserve session refresh and reject non-PDF success responses", async () => {
+  const h = harness([
+    json({}, 401),
+    json({ user: identity }),
+    new Response("%PDF-1.4", { headers: { "Content-Type": "application/pdf" } }),
+    new Response("<html>Proxy page</html>", { headers: { "Content-Type": "text/html" } }),
+    json({ message: "Booking not found" }, 404),
+  ]);
+  const ticket = "/flight-bookings/id/e-ticket";
+  expect(await (await h.api.downloadPdf(ticket)).text()).toBe("%PDF-1.4");
+  expect(h.calls.slice(0, 3).map(({ init }) => new Headers(init?.headers).get("accept")))
+    .toEqual(["application/pdf", "application/json", "application/pdf"]);
+  for (const { init } of h.calls) expect(init).toMatchObject({ credentials: "same-origin", cache: "no-store", redirect: "error" });
+  await expect(h.api.downloadPdf(ticket)).rejects.toMatchObject({ status: 502 });
+  await expect(h.api.downloadPdf(ticket)).rejects.toMatchObject({ status: 404 });
+  expect(h.calls).toHaveLength(5);
+});
+test("private CSV downloads preserve UTF-8 bytes and reject a denied export", async () => {
+  const content = "\uFEFFbookingReference,passengerName\r\nSAMPLE,Amélie\r\n";
+  const h = harness([
+    new Response(content, { headers: { "Content-Type": "text/csv; charset=utf-8" } }),
+    json({ message: "Forbidden" }, 403),
+  ]);
+  const path = "/flights/id/passengers/export";
+  const csv = await h.api.downloadCsv(path);
+  expect(new Uint8Array(await csv.arrayBuffer())).toEqual(new TextEncoder().encode(content));
+  expect(h.calls[0].init).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { Accept: "text/csv" } });
+  await expect(h.api.downloadCsv(path)).rejects.toMatchObject({ status: 403 });
+  expect(h.calls).toHaveLength(2);
+});
 test("external, traversal and protocol-relative API paths are rejected", () => {
   for (const path of ["https://evil.test", "//evil.test", "/../outside", "/%2e%2e/outside", "/api/auth/me", "/\\evil", "/resource#fragment", "/%2f%2fevil.test"]) expect(() => apiPath(path)).toThrow();
   expect(apiPath("/auth/me?x=1")).toBe("/api/auth/me?x=1");

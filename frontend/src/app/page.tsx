@@ -15,7 +15,7 @@ export default function HomePage() {
     </section>
     <section id="the-journey" className="container journey-editorial" aria-labelledby="journey-title">
       <div className="editorial-intro"><p className="eyebrow">Not just a destination</p><h2 id="journey-title">A different place.<br /><em>A different perspective.</em></h2></div>
-      <div className="editorial-copy"><p>Some trips start with a plan. Others, with a feeling. Wherever yours begins, make room for the early flights, the slow mornings and the streets you didn’t mean to find.</p><p className="muted">Flights, stays and travel plans will come together here. For now, step inside your account and get ready for what’s next.</p><LinkButton href="/login" variant="secondary">Find your way in <span aria-hidden="true">↗</span></LinkButton></div>
+      <div className="editorial-copy"><p>Some trips start with a plan. Others, with a feeling. Wherever yours begins, make room for the early flights, the slow mornings and the streets you didn’t mean to find.</p><LinkButton href="/flights" variant="secondary">Find flights <span aria-hidden="true">↗</span></LinkButton></div>
       <div className="city-panorama" aria-hidden="true"><TravelScene city /><div><small>02 / THE CITY THAT MOVES YOU</small><strong>Hallo, Berlin.</strong></div></div>
       <div className="editorial-caption"><span>GO FOR THE VIEW.</span><b>Stay for the feeling.</b><span>GIU TRAVEL / A WORLD AHEAD</span></div>
     </section>
