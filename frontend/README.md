@@ -1,0 +1,122 @@
+# H1 frontend foundation
+
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1. This slice provides the shared Next.js App Router / React / strict TypeScript foundation, minimal login/logout, real API-based session identity and guarded role-home shells. It does not implement registration/profile/password forms, administration CRUD, checkout, itineraries or other owners' feature pages. The NestJS backend is unchanged.
+
+## Install and run
+
+Use Node 24, following the repository `.nvmrc`, and npm. From `frontend/`:
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open **http://localhost:3001**. NestJS remains **http://localhost:3000**, with Swagger at http://localhost:3000/api/docs. Start the backend separately using [its existing instructions](../backend/README.md). Keep the same browser hostname throughout; do not mix localhost and 127.0.0.1. H1 does not start or modify Atlas, seed accounts or create private configuration.
+
+The default upstream needs no environment file. `API_PROXY_ORIGIN` may select another HTTP(S) origin when starting/building Next; it is server-side configuration, without `NEXT_PUBLIC_`. The placeholder [environment template](.env.example) contains no credentials. Never copy backend secrets into this frontend. Next rewrites are fixed in the **build**: rebuild after changing the upstream for `npm start`.
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm start
+```
+
+Production also listens on port 3001. A production deployment requires HTTPS, the backend's production Secure-cookie settings and a reviewed reverse-proxy/trust configuration; localhost HTTP tests do not verify those deployment details.
+
+## API boundary and cookies
+
+`next.config.ts` implements an external rewrite from `/api/:path*` to the fixed NestJS origin, preserving `/api`. Browser code calls only relative same-origin URLs. There are no Next route handlers, new CORS rules or backend changes. Destination credentials, query strings and paths are rejected in the configured upstream. Browser-supplied URLs cannot choose it.
+
+The backend contract was checked against [API_CONVENTIONS.md](../backend/docs/API_CONVENTIONS.md), [AuthController](../backend/src/modules/auth/auth.controller.ts), [auth DTOs](../backend/src/modules/auth/dto/auth.dto.ts), [cookie helpers](../backend/src/modules/auth/security/session-cookie.ts), [user schema](../backend/src/modules/users/schemas/user.schema.ts) and [public identity projection](../backend/src/modules/users/users.service.ts). Actual source takes precedence over older proposed conventions. Do not apply the old generic pagination default to endpoint-specific fixed-ten-row responses.
+
+| Operation | Actual contract |
+| --- | --- |
+| `POST /api/auth/login` | JSON `{ email, password }`; 200 `{ user }`, two Set-Cookie headers. No automatic refresh on failed login. |
+| `GET /api/auth/me` | Sanitized user directly; active access cookie required. |
+| `POST /api/auth/refresh` | No token/body; browser sends refresh cookie. 200 `{ user }`, both credentials rotate. |
+| `POST /api/auth/logout` | Browser sends available cookies; 204, both cookies cleared and family revoked. |
+
+Cookies are `giu_session` and `giu_refresh`, **HttpOnly, SameSite=Strict, Path=/api**. Secure is enabled by the backend under production/direct HTTPS. Neither cookie is widened or rewritten. Login/refresh/me use no-store responses. The transport uses credentials same-origin, cache no-store, redirect error and a 15-second request timeout; it never reads Cookie/Set-Cookie, supplies bearer tokens or stores authentication credentials. Error bodies support a string or list `message`; proxy HTML/network failures become safe user text. React escapes text; no raw error HTML is rendered. JSON responses, 204 and FormData requests are supported. Callers must supply/validate their actual DTO types; a generic type parameter is not runtime validation.
+
+The uncontrolled login form serializes the password only for its immediate HTTPS/localhost request and clears the input immediately and the transient FormData afterward. Passwords never enter React context/state, global variables, browser storage, URLs, analytics or logs. Sending a password necessarily uses transient request memory; this is not credential persistence. User identity in React is the sanitized public response, not an auth token. No localStorage, sessionStorage, IndexedDB or persisted identity cache is used.
+
+### Refresh and multiple tabs
+
+The shared client takes one origin-scoped **Web Lock** around each protected request and login/logout, including any refresh and retry. Other protected requests queue during rotation, even in another tab. A protected 401 permits one refresh and one retry of the original request. A 403 never refreshes. Login/logout/refresh and explicitly public calls never automatically refresh. Network failures and 5xx are not automatically retried. Mutations may be retried only after 401; NestJS must continue authenticating before a side effect.
+
+This intentionally serializes protected requests for H1 correctness; it sacrifices parallel throughput. Do not create another client, call refresh manually, bypass it with credentialed fetches, or poll `/auth/me` periodically. A lost/failed refresh can have rotated its credential already: automatic refresh is blocked until fresh sign-in, and no blind retry is sent. A BroadcastChannel sends **only** changed/expired/uncertain signals; identity is fetched again from NestJS. Logout/expiry clears the other tab's UX identity. A private-page guard then redirects to login; signing out on a public page leaves it public. No secret or identity value is broadcast or stored. Web Locks require a supported browser and a secure context (localhost works). Without them, identity/login/logout remain usable with a per-tab queue, but automatic refresh fails closed and asks for sign-in instead of racing across tabs.
+
+### Rendering and UX authorization
+
+`Path=/api` cookies **are absent from page requests such as `/admin`**. There is no middleware/proxy.ts auth check, server cookie read or fabricated SSR identity. The root/public/login shells can be statically rendered; identity is fetched after hydration through `/api/auth/me` and revalidated on pathname changes, browser focus and session signals. Private children remain hidden until identity/role checks pass; uncertain identity shows a recovery state. Future private data must be fetched through the browser client after the guard, not embedded into server children/RSC payloads or a shared server cache. NestJS guards, account status, provider assignment and ownership remain the actual security boundary. A role match is not provider authorization.
+
+This issue deliberately does not implement authenticated dynamic SSR; the official PDF's suggested rendering strategies must be justified for future feature pages. Adding it requires an explicit cookie-path/forwarding design review, not a cookie-presence assumption. No user-specific state is statically cached in H1.
+
+## Shared session and route map
+
+`useAuth()` exposes `status: loading | guest | authenticated | error`, sanitized `user`, safe `error`, `reload()`, `login(FormData)` and `logout()`. It is already provided by the root layout. `SessionGuard` is UX-only, blocks disallowed/unknown roles and respects `mustChangePassword` from the backend. Failed identity/refresh cannot leave a private workspace rendered as authenticated.
+
+| Backend role | Role home | Navigation extension owners |
+| --- | --- | --- |
+| `traveler` | `/my` | Shared traveler navigation; feature pages remain separate |
+| `admin` | `/admin` | Hassib shell/accounts/providers/bookings; MK reports; Omar audit |
+| `airline_moderator` | `/moderator/airline` | Adham |
+| `hotel_moderator` | `/moderator/hotel` | MK |
+
+The runtime parser checks exact role/status codes and DTO fields. Accounts may contain multiple roles; home priority is admin, airline moderator, hotel moderator, traveler (a documented UI choice). Explicit guards accept their supplied role set. No `moderator` catch-all role is invented. Temporary-password sessions land at `/account/password`, which is a restricted notice **without a password-change form** until the accounts issue supplies one. It does not bypass the backend restriction or claim that workflow is complete.
+
+Guests go to `/login?returnTo=...` preserving path/query/hash. `safeReturnUrl` rejects external/protocol-relative URLs, backslashes, control characters, encoded bypasses and API/Next/login destinations. After sign-in a safe return wins, otherwise the role home is used. A returned route still runs its own role guard; login never grants its permissions. `mustChangePassword` takes priority. Buttons/slots for unfinished features are visibly unavailable, not fake results or dead links.
+
+## Stable imports and teammate extensions
+
+The shared visual identity uses the German flag's black, red and gold with warm neutral surfaces. The public homepage uses a full-width landscape hero and editorial journey section instead of a repeated card grid. Login uses its own full-screen split layout without the public header/footer; workspace pages retain shared navigation. Local original Alpine/Berlin SVG artwork remains in place while Higgsfield generation access is pending, as requested by the user. No Higgsfield asset is claimed generated or integrated. Decorative flight-path and landscape animations finish within five seconds; hover feedback follows user interaction. `prefers-reduced-motion` disables decorative motion. Keep these shared tokens across future domain pages. Illustrated destinations are editorial decoration, not reference selectors or booking results.
+
+All `@/` imports resolve to `frontend/src/`. Use these paths across feature branches:
+
+| Import | Purpose |
+| --- | --- |
+| `@/lib/api/client` | Shared `api.request<T>("/path", options)`; omit `/api`; protected by default. `access: "public"` only for actual public endpoints. |
+| `@/lib/api/contracts` | `User`, `UserRole`, `UserStatus`, `ApiErrorBody`, `PageMeta`, `PageResult<T>`. Domain DTOs belong to their owners. |
+| `@/lib/api/errors` | `ApiError.status`, `.messages`, `errorMessage`; map known validation messages to adjacent fields without guessing field IDs. |
+| `@/lib/auth/session-provider` | `useAuth`; do not add nested providers for domain modules. |
+| `@/lib/auth/routes` | Real role labels/homes, `safeReturnUrl`, `loginUrl`. |
+| `@/components/auth/session-guard` | `<SessionGuard roles={[...]}>`; UX only. |
+| `@/components/layout/app-shell` | Root `AppShell`, `Brand`; `headerActions` slot for Omar's future NotificationBell. |
+| `@/components/layout/workspace-layout` | Shared responsive sidebar/content wrapper, typed `NavigationItem[]`, role UX gate. |
+| `@/components/layout/navigation` | One route registry; enable a slot only with a reviewed real page. |
+| `@/components/ui/button` | `Button`, `LinkButton`; primary/secondary/quiet/danger, disabled/pending. |
+| `@/components/ui/form-field` | Labelled input with inline error/hint and accessible descriptions. |
+| `@/components/ui/status` | `Alert` (info/success/error), `PageState` (empty/error/loading), `Skeleton`. |
+| `@/components/ui/confirm-dialog` | Native modal, safe initial focus/Escape/focus restore; caller controls open/pending/errors and invokes real mutation. |
+| `@/components/ui/pagination` | Server-meta Previous/Next; preserve filters; default business page size remains 10. |
+
+```tsx
+"use client";
+import { api } from "@/lib/api/client";
+import { SessionGuard } from "@/components/auth/session-guard";
+// Inside a guarded feature's effect/event, using its real DTO:
+// const result = await api.request<ActualDto>("/feature", { signal });
+// await api.request<void>("/feature/id", { method: "DELETE" });
+// await api.request<ActualDto>("/feature", { method: "POST", json: validatedInput });
+// A domain form owns its validation, mutation, success state and confirmation dialog.
+```
+
+Use the global CSS tokens/utilities in `src/app/globals.css`; do not introduce another palette, root shell, transport, token store or independent component library. Scoped domain CSS is welcome. System fonts avoid a build-time font-network dependency. Mobile navigation wraps or scrolls within its container, and reduced motion, skip link, labels, focus outlines and native dialog keyboard handling are included. Kuwaity owns reference selectors; there are no duplicate location/currency lists here. Checkout/booking routes require a later agreed cross-owner contract and are not established by H1.
+
+## Controlled verification versus live acceptance
+
+```powershell
+npx playwright install chromium
+npm test
+```
+
+Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Screenshots use public/login shells only and are ignored.
+
+Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
+
+`npm test` temporarily builds with the fixture upstream. Afterward, **run `npm run build` again** to restore the normal localhost:3000 production target before `npm start`. `npm run dev` always reads the normal current configuration. Optional `test:contracts` / `test:browser` select subsets (both still start the isolated servers).
+
+Real-backend acceptance is explicitly **pending user approval and an available running backend**. After approval, verify actual login, `/auth/me`, access-expiry refresh, logout and denied-role responses through localhost:3001, using privately entered credentials. Do not infer this acceptance from controlled tests, start the shared backend silently or inspect its private environment file. See [verification notes](docs/H1_VERIFICATION.md) for actual results and limits.
+
+H1 contributes ACC-04/06/10/11/19 and shared GEN-02/03/04/05/13/14/15/16/17 infrastructure. Reusable primitives alone do not complete every later domain form/list/confirmation requirement. Official scope: [project PDF](../docs/requirements/official-giu-project-description.pdf), supplied M2 task brief and issue #50. Framework references: [Next rewrites](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites), [App Router installation](https://nextjs.org/docs/app/getting-started/installation), [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).

@@ -8,7 +8,11 @@ Typecheck, build and lint passed, with 209 unit tests and 660 HTTP/database test
 
 Start with [backend setup](backend/README.md), [current handoff](backend/docs/M1_BACKEND_HANDOFF.md), [requirement review](backend/docs/M1_REQUIREMENT_REVIEW.md), [Milestone 1 submission checklist](backend/docs/M1_SUBMISSION_CHECKLIST.md) and [reference setup](backend/docs/REFERENCE_DATA.md). The official PDF/workbook define requirements; historical unchecked boxes in the supplied implementation guide describe its November 15 audit. Material assistance is disclosed in the [curated chronological AI_PROMPTS.txt](AI_PROMPTS.txt), not a raw export of ChatGPT/Codex conversations. Earlier detailed entries remain in Git history; team attribution should be reviewed before submission.
 
-Use tested feature branches and reviewed merges into develop. Keep private .env files and credentials out of Git. Frontend and deployment bonuses were not added.
+Use tested feature branches and reviewed merges into develop. Keep private .env files and credentials out of Git. The Milestone 1 release excludes frontend work and deployment bonuses.
+
+## Milestone 2 frontend foundation
+
+Hassib H1 / issue #50 establishes the [Next.js frontend](frontend/README.md), shared UI/layout imports, typed API transport and cookie-session UX on port 3001. It preserves the Milestone 1 backend on port 3000. Domain feature pages and the real-backend frontend acceptance check are separate; use the frontend README for teammate extension contracts and actual verification limits.
 
 After the mandatory release, the user approved one optional addition: [HTL-26 hotel moderator review replies](backend/docs/HOTEL_REVIEW_REPLIES.md). The assigned moderator can create one hotel response per visible review; public review views include it without exposing moderator identity. Existing ratings, guest edits and moderation are preserved.
 
