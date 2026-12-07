@@ -426,3 +426,34 @@ main { min-height: calc(100dvh - 195px); }
   .auth-form-side .login-card { padding-block: 0 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .destination-stage { animation: none; } }
+
+/* H2 account forms use the existing German-flag design tokens. */
+.accounts-public { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding-block: 65px; align-items: start; }
+.accounts-public > div { position: sticky; top: 45px; }
+.accounts-public h1 { font-size: clamp(3rem,5vw,4.5rem); margin-block: 25px; }
+.account-page { padding-block: 45px 65px; }
+.account-page > h1 { font-size: clamp(2.5rem,4vw,3.5rem); margin-block: 15px; }
+.account-page > .lead { margin-bottom: 30px; }
+.account-panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; background: var(--surface); }
+.account-panel h2 { font-size: 1.6rem; margin-bottom: 12px; }
+.account-panel > .muted { margin-bottom: 24px; font-size: .88rem; overflow-wrap: anywhere; }
+.account-columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+.account-side { display: grid; gap: 24px; }
+.password-panel { max-width: 620px; margin-inline: auto; }
+.password-panel h1 { font-size: 2.2rem; margin-block: 15px 28px; }
+.password-panel > .button { margin-top: 24px; }
+.danger-zone { border-color: #d9a5a1; }
+.danger-zone h2 { color: var(--danger); }
+.field select { width: 100%; min-width: 0; padding: .85rem; background: white; border: 1px solid #aabbb3; border-radius: 7px; color: var(--ink); }
+.field select:disabled { opacity: .75; }
+.field .consent-label { display: flex; align-items: start; gap: 10px; font-weight: 400; }
+.consent-label input { width: 18px; height: 18px; min-width: 18px; padding: 0; margin-top: 2px; accent-color: var(--brand); }
+.alert--success { color: #20572f; background: #edf5ea; border-color: #b8d2b3; }
+@media (max-width: 700px) {
+  .accounts-public, .account-columns { grid-template-columns: 1fr; gap: 25px; }
+  .accounts-public { padding-block: 30px; }
+  .accounts-public > div { position: static; }
+  .accounts-public h1 { font-size: 2.8rem; }
+  .account-panel { padding: 22px; }
+  .account-page { padding-block: 30px; }
+}

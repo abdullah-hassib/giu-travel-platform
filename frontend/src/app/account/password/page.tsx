@@ -1,12 +1,11 @@
 "use client";
 
 import { SessionGuard } from "@/components/auth/session-guard";
-import { PageState } from "@/components/ui/status";
+import { PasswordForm } from "@/components/accounts/password-form";
 import { LinkButton } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth/session-provider";
 
-// Destination reserved for the later accounts issue; H1 does not implement password forms.
 export default function PasswordRequiredPage() {
-  return <SessionGuard allowPasswordChange><div className="container"><PageState title="Your account needs a new password"
-    description="Your temporary password must be replaced before you can use your workspace. Please contact your platform administrator for help while account settings are being prepared."
-    action={<LinkButton variant="secondary" href="/">Back to discover</LinkButton>} /></div></SessionGuard>;
+  const { user } = useAuth();
+  return <SessionGuard allowPasswordChange><div className="container account-page"><section className="account-panel password-panel"><p className="eyebrow">Account security</p><h1>Change your password</h1><PasswordForm key={user?.id} /><LinkButton variant="secondary" href="/">Back to discover</LinkButton></section></div></SessionGuard>;
 }

@@ -1,6 +1,6 @@
-# H1 frontend foundation
+# Frontend foundation and accounts
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1. This slice provides the shared Next.js App Router / React / strict TypeScript foundation, minimal login/logout, real API-based session identity and guarded role-home shells. It does not implement registration/profile/password forms, administration CRUD, checkout, itineraries or other owners' feature pages. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds registration, login completion, password change, profile preferences and confirmed deactivation. Read the [account contracts and verification](docs/ACCOUNTS.md). Administration CRUD, checkout, itineraries and other owners' feature pages remain separate. The NestJS backend is unchanged.
 
 ## Install and run
 
@@ -55,7 +55,7 @@ This issue deliberately does not implement authenticated dynamic SSR; the offici
 
 ## Shared session and route map
 
-`useAuth()` exposes `status: loading | guest | authenticated | error`, sanitized `user`, safe `error`, `reload()`, `login(FormData)` and `logout()`. It is already provided by the root layout. `SessionGuard` is UX-only, blocks disallowed/unknown roles and respects `mustChangePassword` from the backend. Failed identity/refresh cannot leave a private workspace rendered as authenticated.
+`useAuth()` exposes `status: loading | guest | authenticated | error`, sanitized `user`, safe `error`, `reload()`, `login(FormData)` and `logout()`. H2 adds `endSession(destination)` for use only after a confirmed backend 204 from password change/deactivation; it clears session UX across tabs and performs a fixed internal document navigation. It is already provided by the root layout. `SessionGuard` is UX-only, blocks disallowed/unknown roles and respects `mustChangePassword` from the backend. Failed identity/refresh cannot leave a private workspace rendered as authenticated.
 
 | Backend role | Role home | Navigation extension owners |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ This issue deliberately does not implement authenticated dynamic SSR; the offici
 | `airline_moderator` | `/moderator/airline` | Adham |
 | `hotel_moderator` | `/moderator/hotel` | MK |
 
-The runtime parser checks exact role/status codes and DTO fields. Accounts may contain multiple roles; home priority is admin, airline moderator, hotel moderator, traveler (a documented UI choice). Explicit guards accept their supplied role set. No `moderator` catch-all role is invented. Temporary-password sessions land at `/account/password`, which is a restricted notice **without a password-change form** until the accounts issue supplies one. It does not bypass the backend restriction or claim that workflow is complete.
+The runtime parser checks exact role/status codes and DTO fields. Accounts may contain multiple roles; home priority is admin, airline moderator, hotel moderator, traveler (a documented UI choice). Explicit guards accept their supplied role set. No `moderator` catch-all role is invented. Temporary-password sessions land at H2's working `/account/password` form. Other protected content stays hidden; identity, refresh, logout and password change remain the only backend-allowed operations. A successful change revokes sessions and requires sign-in again.
 
 Guests go to `/login?returnTo=...` preserving path/query/hash. `safeReturnUrl` rejects external/protocol-relative URLs, backslashes, control characters, encoded bypasses and API/Next/login destinations. After sign-in a safe return wins, otherwise the role home is used. A returned route still runs its own role guard; login never grants its permissions. `mustChangePassword` takes priority. Buttons/slots for unfinished features are visibly unavailable, not fake results or dead links.
 
@@ -111,7 +111,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Screenshots use public/login shells only and are ignored.
+Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Ignored screenshots cover public/login/registration and synthetic profile screens only, never real accounts.
 
 Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
 

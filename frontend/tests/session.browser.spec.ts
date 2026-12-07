@@ -69,7 +69,7 @@ test("traveler is denied the administrator shell without any refresh", async ({ 
 test("forced password session goes to restricted notice and cannot see moderator workspace", async ({ page }) => {
   await login(page, "forced@example.test", "/my");
   await expect(page).toHaveURL("/account/password");
-  await expect(page.getByRole("heading", { name: "Your account needs a new password" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Change your password" })).toBeVisible();
   await page.goto("/moderator/hotel");
   await expect(page).toHaveURL("/account/password");
   await expect(page.getByText("Hotel overview", { exact: true })).toHaveCount(0);
@@ -85,7 +85,7 @@ test("login displays inline validation and backend failure states without retain
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
   await expect(page.getByText("Enter your password.")).toBeVisible();
-  for (const [email, message] of [["traveler@example.test", "Invalid email or password."], ["suspended@example.test", "Account suspended"], ["locked@example.test", "Account temporarily locked"]]) {
+  for (const [email, message] of [["traveler@example.test", "Invalid email or password."], ["suspended@example.test", "Account suspended"], ["locked@example.test", "Account temporarily locked. After five failed attempts, the server locks the account for 15 minutes. Try again when the lockout ends."]]) {
     await page.getByLabel("Email address", { exact: false }).fill(email);
     await page.getByLabel("Password", { exact: false }).fill("WrongFixture1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
