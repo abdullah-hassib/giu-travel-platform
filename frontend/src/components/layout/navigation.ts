@@ -9,10 +9,10 @@ export const travelerNavigation: readonly NavigationItem[] = [
 ];
 export const adminNavigation: readonly NavigationItem[] = [
   { label: "Overview", href: "/admin", available: true },
-  { label: "Accounts", href: "/admin/accounts", available: false },
-  { label: "Moderators", href: "/admin/moderators", available: false },
-  { label: "Providers", href: "/admin/providers", available: false },
-  { label: "Bookings", href: "/admin/bookings", available: false },
+  { label: "Accounts", href: "/admin/accounts", available: true },
+  { label: "Moderators", href: "/admin/moderators", available: true },
+  { label: "Providers", href: "/admin/providers", available: true },
+  { label: "Bookings", href: "/admin/bookings", available: true },
   { label: "Reports", href: "/admin/reports", available: false },
   { label: "Audit history", href: "/admin/audit", available: false },
 ];

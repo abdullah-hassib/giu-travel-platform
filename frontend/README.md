@@ -1,6 +1,6 @@
-# Frontend foundation and accounts
+# Frontend foundation, accounts and administration
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds registration, login completion, password change, profile preferences and confirmed deactivation. Read the [account contracts and verification](docs/ACCOUNTS.md). Administration CRUD, checkout, itineraries and other owners' feature pages remain separate. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds registration, login completion, password change, profile preferences and confirmed deactivation. Read the [account contracts and verification](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds the administrator account/moderator/provider-status/booking workflows described in [ADMINISTRATION.md](docs/ADMINISTRATION.md). H4 is stacked on H2 PR #59 until it merges. H3 checkout PR #60, itineraries and other owners' pages remain separate. The NestJS backend is unchanged.
 
 ## Install and run
 
@@ -90,6 +90,8 @@ All `@/` imports resolve to `frontend/src/`. Use these paths across feature bran
 | `@/components/ui/status` | `Alert` (info/success/error), `PageState` (empty/error/loading), `Skeleton`. |
 | `@/components/ui/confirm-dialog` | Native modal, safe initial focus/Escape/focus restore; caller controls open/pending/errors and invokes real mutation. |
 | `@/components/ui/pagination` | Server-meta Previous/Next; preserve filters; default business page size remains 10. |
+| `@/lib/admin/contracts` | Validated administration projections, fixed-ten-row page parsers, role/provider/status constants. |
+| `@/components/admin/shared` | `AdminIdentity`, `AdminHeading`, `StatusBadge`, `SelectField`, loading/error/empty `ListState`. |
 
 ```tsx
 "use client";
@@ -111,7 +113,9 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Ignored screenshots cover public/login/registration and synthetic profile screens only, never real accounts.
+Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Ignored screenshots cover public/login/registration and synthetic profile/administration screens only, never real accounts.
+
+H4 adds administration contract/browser checks for direct URL protection, fixed-ten-row account and combined booking filters/pagination, confirmed bodyless status changes, protected targets, temporary-password resets and H2's forced-change flow, moderator/provider validation, backend errors, 401/403 handling, loading/empty/recovery and responsive tables. See [H4 verification](docs/ADMINISTRATION.md#verification) for final results and real-backend limits.
 
 Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
 
