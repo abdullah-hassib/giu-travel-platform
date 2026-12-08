@@ -291,6 +291,86 @@ Verification and limits: Lint/strict TypeScript and all 30 controlled checks pas
 ================================================
 
 ================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: M2 initial public flight discovery slice, FLT-02/11/12/15/17 and GEN-06
+Prompt / request (chronological paraphrase): Start my frontend part, using the attached M2 frontend assignment for context.
+How AI output was used: Implemented public flight search and details with the shared API client and UI components, URL-backed criteria and independent outbound/return pages, local airport times, and a reference-backed airport dropdown pending the shared picker.
+Verification and limits: Frontend lint and production build passed, including TypeScript checks. The local backend was unavailable, so the API integration was checked against the NestJS source and live acceptance remains pending. Booking, checkout, traveler bookings, and moderator workflows are beyond this initial slice.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-19/21/22 and round-trip booking selection
+Prompt / request (chronological paraphrase): Continue my frontend work after previewing flight search and signing into the sample traveler account.
+How AI output was used: Added outbound and return cabin selection, traveler-gated passenger and baggage forms, server quote review, and one hold request for the selected itinerary. The hold receipt displays the booking ID, total and server expiry. Shared checkout is pending its frontend integration.
+Verification and limits: Exercised the round-trip guest-to-traveler flow in Chromium at mobile width with the temporary synthetic preview API. Verified invalid DOB feedback, a baggage quote and a single hold receipt. Live NestJS and payment acceptance remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-25 and read-only FLT-26 refund preview
+Prompt / request (chronological paraphrase): Continue with My Flight Bookings after testing search and seat holds.
+How AI output was used: Added paginated Upcoming, Past, and Cancelled traveler views, private booking detail navigation, and display of server-returned refund information through the shared authenticated client.
+Verification and limits: Lint and production build passed. A Chromium mobile preview verified sign-in redirect, all three groups, detail and back navigation, refund information, and safe handling of a fixture 404. Real ownership acceptance, cancellation submission, and e-ticket downloads remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-23/26 private e-ticket and traveler cancellation
+Prompt / request (chronological paraphrase): Continue with cancellation confirmation and e-ticket downloads after the booking detail page.
+How AI output was used: Added a fresh server refund estimate and confirmation before cancellation, authoritative status updates, and PDF downloads using the shared authenticated transport. Added a focused contract test for PDF response validation and session refresh.
+Verification and limits: Ran all 14 transport contracts and a mobile Chromium flow with the temporary sample API. Verified a PDF download, confirmation dismissal, conflict recovery, successful cancellation and movement into the Cancelled group. Live NestJS/Stripe acceptance and shared refund-status integration remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-01/04/05/08/30 assigned airline workspace foundation
+Prompt / request (chronological paraphrase): Continue with the airline moderator dashboard for review.
+How AI output was used: Implemented the assigned airline profile, name and code edits, JPG/PNG logo upload, current policy display and a paginated schedule with cabin inventory. Added server-side assignment-scoped reads for the profile and schedule, reusing the existing assignment rules.
+Verification and limits: Frontend lint and production build, backend typecheck, and all nine roster and assignment HTTP tests passed against a disposable local MongoDB replica set. The mobile browser preview verified profile editing, logo upload, schedule pagination, and traveler route denial using sample data. Flight creation and editing, policy editing, roster UI and cancellation remain later work.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-02/03/04/05 moderator flight creation and schedule editing
+Prompt / request (chronological paraphrase): Continue to flight creation and schedule editing after reviewing the moderator dashboard.
+How AI output was used: Added an assigned moderator editor for official airports, airport-local departure and arrival times, and cabin capacity, fares, and baggage at creation. Existing scheduled flights use a partial schedule update that preserves untouched times. Reused the same reference-backed airport loader as public search.
+Verification and limits: Mobile Chromium preview covered two-cabin creation, identical airport feedback, correct airport-local values, a PATCH containing only changed fields, duplicate rejection with preserved input, and the absence of edit actions on cancelled flights. Browser checks used sample data. Cabin edits after creation and live verification remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-04/05/30 cabin and airline policy management
+Prompt / request (chronological paraphrase): Continue with edits to existing cabins, baggage policy, and cancellation tiers.
+How AI output was used: Added cabin creation on existing scheduled flights, partial fare and capacity updates, and assigned-airline policy forms. Reused cabin form fields for flight creation and kept server validation authoritative for capacity conflicts.
+Verification and limits: Frontend lint and production build passed. Mobile Chromium preview exercised cabin add/edit, occupied-seat limits, server conflict feedback with preserved input, baggage updates, duplicate cancellation threshold rejection, and persisted policies. Three targeted NestJS/MongoDB tests passed for provider ownership and policy validation, occupied-seat limits, and a concurrent hold. The browser preview uses sample data.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-06/29 assigned airline roster, passenger CSV and whole-flight cancellation
+Prompt / request (chronological paraphrase): Finish the moderator work with the passenger roster, CSV export and whole-flight cancellation.
+How AI output was used: Added per-flight roster navigation, cabin inventory, paginated booking/passenger information, authenticated CSV download, and whole-flight cancellation with explicit confirmation. Reused the shared authenticated transport and download handling.
+Verification and limits: Frontend lint, production build, 15 transport contracts and 12 targeted NestJS/MongoDB tests passed. The mobile preview verified roster pagination, all-page CSV content, confirmation dismissal and submission, refreshed cancellation state and foreign-flight denial. The browser preview uses sample data. Shared checkout, refund-status UI and cross-owner integration remain pending.
+================================================
+
+================================================
 Date: 2026-12-08
 Student: Hassib
 Tool: Codex
@@ -348,4 +428,14 @@ Related requirements / scope: M2 H7 / GitHub #56 Phase A, H3 PR #60 integration 
 Prompt / request (chronological paraphrase): Merge latest develop into feature/m2-h3-checkout, carefully resolve conflicts while preserving H2/H4/H5/H6 and Stripe checkout, verify the combined suite and sensitive transport/configuration boundaries, then commit/push the existing H3 branch. Do not auto-merge PR #60 or begin a release-ready H7 baseline before H3 review and merge.
 How AI output was used: Inspected current GitHub/local state and issue #56, merged develop 5341619 into H3 f430e48, and reconciled all six conflicts in manifests/lockfile, fixture dispatch, CSS, README and this history. Preserved both sets of dependencies and complete CSS media-query boundaries; retained develop's shared API client including credential-check 401 opt-out, blob support and early 204 handling. Added cross-feature browser regressions for one serialized access refresh during checkout and H2 password-change 204 revocation of open checkout across tabs, followed by explicit login/fresh consent. Expanded checkout widths to 320/375/768/1440, documented the integration/remaining release gate, and kept existing checkout, accounts, administration and private/public itineraries together without backend changes or copying teammate branches.
 Verification and limits: Clean npm ci passed (364 packages installed, 365 audited, zero reported vulnerabilities), lint with zero warnings, strict typecheck and normal production build passed on Node 24.21.0. All 158 combined controlled tests passed (45 contract, 113 Chromium): 129 develop checks, 27 H3 checks and two added integration regressions. The initial run found an incorrect test baseline because fixture expiry resets counters; corrected the test and reran the full suite successfully. Reviewed synthetic checkout screenshots at 375px and 1440px. Verified final normal rewrite to localhost:3000 and absence of the synthetic publishable key in normal client/server route output. Develop remained 5341619 on a final fetch. The inherited ESLint 9 deprecation and color notices remain; no frontend CI or real integration success is claimed. Tests use synthetic HTTP/Stripe-script fixtures, not genuine NestJS/Atlas, signed webhooks, Stripe-hosted Elements/3DS or production HTTPS. No private .env content, shared database, real payment/refund/booking/FX operation, main/M1 tag change or teammate PR merge occurred. Existing generated frontend/AGENTS.md remains excluded. PR #60 is updated for review; H7 Phase B waits for its reviewed merge and available reviewed teammate modules. Commit/push/PR state is verified separately in the delivery report.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: ChatGPT
+Related requirements / scope: M2 H7 flight integration, PR #58 (Adham), PAY-01/02/03/04, itinerary-derived flight handoff
+Prompt / request (chronological paraphrase): Review Adham's flight work, reconcile with the latest develop, connect the shared checkout and refund-status UI, run regression checks and merge only if safe.
+How AI output was used: Resolved four conflicts preserving both contributors' AI logs, shared navigation, authenticated image/PDF/CSV transport and the credential-check 401 opt-out. Connected active flight holds and booking history to H3 checkout; exposed only owner-visible internal payment IDs through the existing booking view so the shared payment/refund status route can be opened. Connected itinerary-derived results to flight details or round-trip route selection, retaining canonical airport codes, dates and party criteria. Fixed responsive navigation wrapping and added controlled handoff tests and an actual HTTP/DB assertion of the owner payment reference.
+Verification and limits: Backend unit and targeted flight/payment/roster integration tests run against disposable local MongoDB with local TCP only. Frontend tests use synthetic API outcomes and a controlled Stripe boundary, not live Stripe or Atlas. Shared teammate airport picker and notification UI are still absent from develop; the official-reference-backed fallback remains until those contributions land. No private credentials, shared database writes or real Stripe operations were used.
 ================================================

@@ -33,12 +33,12 @@ export function apiPath(path: string): string {
 }
 
 export function createApiClient(deps: TransportDependencies) {
-  async function send(path: string, options: RequestOptions): Promise<Response> {
+  async function send(path: string, options: RequestOptions, accept: string): Promise<Response> {
     if (options.json !== undefined && options.body) throw new Error("Choose JSON or FormData, not both.");
     try {
       return await deps.fetch(apiPath(path), {
         method: options.method ?? "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
-        headers: { Accept: options.responseType === "blob" ? "image/jpeg, image/png" : "application/json", ...(options.json !== undefined ? { "Content-Type": "application/json" } : {}) },
+        headers: { Accept: accept, ...(options.json !== undefined ? { "Content-Type": "application/json" } : {}) },
         body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
         signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
       });
@@ -49,16 +49,20 @@ export function createApiClient(deps: TransportDependencies) {
   }
 
   async function read<T>(response: Response, responseType?: "json" | "blob"): Promise<T> {
-    if (!response.ok) throw await responseError(response);
     if (response.status === 204) return undefined as T;
     try { return responseType === "blob" ? await response.blob() as T : await response.json() as T; }
     catch { throw new ApiError(502, {}, "The service returned an unreadable response."); }
   }
 
-  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  async function withResponse<T>(
+    path: string,
+    options: RequestOptions,
+    accept: string,
+    readResponse: (response: Response) => Promise<T>,
+  ): Promise<T> {
     apiPath(path); // Reject invalid paths before network or refresh handling.
     const execute = async () => {
-      let response = await send(path, options);
+      let response = await send(path, options, accept);
       const authEndpoint = /^\/auth\/(login|logout|refresh)(?:\?|$)/.test(path);
       if (response.status === 401 && options.access !== "public" && !authEndpoint && options.retryUnauthorized !== false) {
         if (!deps.canRefresh()) {
@@ -67,21 +71,40 @@ export function createApiClient(deps: TransportDependencies) {
         }
         // Never retry refresh, even after transport/5xx failure: rotation may have committed.
         let refreshed: Response;
-        try { refreshed = await send("/auth/refresh", { method: "POST" }); }
+        try { refreshed = await send("/auth/refresh", { method: "POST" }, "application/json"); }
         catch (error) { deps.notify("uncertain"); throw error; }
         if (!refreshed.ok) {
           deps.notify(refreshed.status === 401 ? "expired" : "uncertain");
           throw await responseError(refreshed);
         }
-        response = await send(path, options); // Exactly one retry of the original request.
+        response = await send(path, options, accept); // Exactly one retry of the original request.
         if (response.status === 401) deps.notify("expired");
       }
-      return read<T>(response, options.responseType);
+      if (!response.ok) throw await responseError(response);
+      return readResponse(response);
     };
     return options.access === "public" ? execute() : deps.lock(execute);
   }
 
-  return { request };
+  function request<T>(path: string, options: RequestOptions = {}) {
+    return withResponse<T>(path, options, options.responseType === "blob" ? "image/jpeg, image/png" : "application/json", (response) => read<T>(response, options.responseType));
+  }
+
+  function downloadFile(path: string, accept: string, format: string) {
+    return withResponse(path, {}, accept, async (response) => {
+      const contentType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+      if (contentType !== accept) {
+        throw new ApiError(502, {}, `The server did not return a ${format} file.`);
+      }
+      return response.blob();
+    });
+  }
+
+  return {
+    request,
+    downloadPdf: (path: string) => downloadFile(path, "application/pdf", "PDF"),
+    downloadCsv: (path: string) => downloadFile(path, "text/csv", "CSV"),
+  };
 }
 
 export const api = createApiClient({

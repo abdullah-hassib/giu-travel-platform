@@ -217,6 +217,33 @@ describe('FLT-29 assigned flight roster and all-passenger CSV (actual HTTP/Mongo
       .expect(200);
     return agent;
   }
+
+  it('reads only the assigned airline profile and schedule with moderator authorization', async () => {
+    await mod.get('/api/airlines/assigned').expect(200).expect(({ body }) => {
+      expect(body).toMatchObject({ id: airlineId.toString(), name: 'Airline A' });
+      expect(body).not.toHaveProperty('inventoryVersion');
+    });
+    await mod.get('/api/flights/assigned').expect(200).expect(({ body }) => {
+      expect(body.meta).toEqual({ page: 1, limit: 10, total: 1, totalPages: 1 });
+      expect(body.data).toHaveLength(1);
+      expect(body.data[0]).toMatchObject({ id: flightId.toString(), flightNumber: 'AA1', status: 'Scheduled' });
+    });
+    await otherMod.get('/api/flights/assigned').expect(200).expect(({ body }) => {
+      expect(body.data).toHaveLength(1);
+      expect(body.data[0]).toMatchObject({ id: returnId.toString(), flightNumber: 'BB1' });
+    });
+    await mod.get(`/api/flights/assigned?airlineId=${otherAirlineId.toString()}`).expect(400);
+    await mod.get('/api/flights/assigned?page=0').expect(400);
+    await traveler.get('/api/airlines/assigned').expect(403);
+    await traveler.get('/api/flights/assigned').expect(403);
+    await request(app.getHttpServer()).get('/api/flights/assigned').expect(401);
+
+    await flights.updateOne({ _id: flightId }, { $set: { departureAt: date(-1) } });
+    await mod.get('/api/flights/assigned').expect(200).expect(({ body }) => {
+      expect(body.data[0]).toMatchObject({ id: flightId.toString(), status: 'Departed' });
+    });
+  });
+
   async function reserve(
     names = ['Passenger'],
     status: FlightBooking['status'] = 'Confirmed',

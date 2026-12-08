@@ -41,6 +41,7 @@ export function AppShell({ children, headerActions }: { children: ReactNode; hea
       <Brand />
       <nav className="main-nav" aria-label="Main navigation">
         <Link href="/">Discover</Link>
+        <Link href="/flights">Flights</Link>
         <Link href="/itineraries">Itineraries</Link>
         {auth.status === "authenticated" && !auth.user.mustChangePassword && <Link href="/account">My account</Link>}
         {auth.status === "authenticated" && <Link href={roleHome(auth.user)}>My workspace</Link>}

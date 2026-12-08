@@ -181,6 +181,16 @@ export class AirlinesController {
     );
   }
 
+  @Get('assigned')
+  @Header('Cache-Control', 'no-store')
+  @Roles('airline_moderator')
+  @ApiOkResponse({ type: AirlineViewDto })
+  @ApiOperation({ summary: 'Read the authenticated moderator’s assigned airline' })
+  async assigned(@Req() request: AuthenticatedRequest) {
+    const airlineId = await this.airlinesService.assertAssigned(request.authUser.id);
+    return this.airlinesService.findById(airlineId);
+  }
+
   @Get(':id')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: AirlineViewDto })
