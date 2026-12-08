@@ -148,7 +148,15 @@ main { min-height: calc(100dvh - 195px); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 1000px) {
   .container { width: calc(100% - 56px); }
-  .header-inner { gap: 2rem; }
+  .header-inner {
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 15px;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+  }
   .hero { gap: 4%; padding-top: 55px; }
   .journey-art { min-height: 400px; }
   .journey-note { right: 22px; width: 200px; }
