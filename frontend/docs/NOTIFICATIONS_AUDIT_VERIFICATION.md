@@ -32,3 +32,12 @@ Use team-approved test accounts and data. Do not record passwords, connection st
 - Frontend: `http://localhost:3001`
 - Backend expected by the frontend: `http://localhost:3000`
 - Development database configuration: request the approved setup from the project team.
+## Integration review (2026-12-08)
+
+- Flight booking notifications now link to the existing owner-only flight booking detail route. Refund links remain restricted to validated internal IDs. Hotel destinations remain unavailable until the hotel frontend is merged.
+- The inbox is keyed to the authenticated identity, preventing stale notification content after a cross-tab account switch.
+- Clearing audit filters resets both form fields and query; removing the last unread row on a page returns to the previous page.
+- The bell refreshes the count on navigation, focus, mark-as-read and every 30 seconds while visible; superseded count requests are aborted.
+- The recent notifications preview stays within a narrow viewport. Browser coverage includes these behaviors and guest/admin access boundaries.
+- Backend code is unchanged; the latest develop backend CI passed. The frontend review uses controlled HTTP fixtures, not a live Atlas database, Stripe sandbox, or real notification delivery. The manual live checks above remain pending.
+- Review results: 171 combined frontend tests passed, followed by all five focused notification/audit browser tests on the final identity-keyed inbox (172 distinct tests accounted for across the two runs).

@@ -7,5 +7,9 @@ export function notificationHref(notification: Notification): string | null {
     return `/refunds/${notification.resourceId.toLowerCase()}`;
   }
 
+  if (notification.resourceType === "flight-booking" && isObjectId) {
+    return `/my/flight-bookings/${notification.resourceId.toLowerCase()}`;
+  }
+
   return null;
 }

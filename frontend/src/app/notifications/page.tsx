@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/errors";
+import { useAuth } from "@/lib/auth/session-provider";
 import { SessionGuard } from "@/components/auth/session-guard";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Alert, PageState } from "@/components/ui/status";
@@ -19,9 +20,10 @@ const NOTIFICATION_ROLES = [
 ] as const;
 
 export default function NotificationsPage() {
+  const { user } = useAuth();
   return (
     <SessionGuard roles={NOTIFICATION_ROLES}>
-      <NotificationsInbox />
+      {user && <NotificationsInbox key={user.id} />}
     </SessionGuard>
   );
 }
@@ -49,6 +51,9 @@ function NotificationsInbox() {
     try {
       await markNotificationRead(id);
       window.dispatchEvent(new Event("giu:notification-updated"));
+      if (unreadOnly && page > 1 && notifications.length === 1) {
+        setPage((current) => current === page ? page - 1 : current);
+      }
       resource.refresh();
     } catch (failure) {
       setActionError(errorMessage(failure));
@@ -167,13 +172,13 @@ function NotificationsInbox() {
             })}
           </ul>
 
-          {resource.value && (
-            <Pagination
-              meta={resource.value.meta}
-              onPageChange={setPage}
-            />
-          )}
         </>
+      )}
+      {resource.value && (
+        <Pagination meta={resource.value.meta} onPageChange={setPage} />
+      )}
+      {resource.value?.meta.totalPages === 0 && page > 1 && (
+        <Button variant="secondary" onClick={() => setPage(1)}>Back to first page</Button>
       )}
     </div>
   );

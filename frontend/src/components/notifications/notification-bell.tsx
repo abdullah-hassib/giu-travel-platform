@@ -66,15 +66,18 @@ function SignedInNotificationBell() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let controller: AbortController | undefined;
 
     function refreshCount() {
-      void fetchUnreadCount(controller.signal)
-        .then((result) => setUnreadCount(result.count))
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      void fetchUnreadCount(request.signal)
+        .then((result) => {
+          if (!request.signal.aborted) setUnreadCount(result.count);
+        })
         .catch(() => {
-          if (!controller.signal.aborted) {
-            setUnreadCount(null);
-          }
+          if (!request.signal.aborted) setUnreadCount(null);
         });
     }
 
@@ -87,13 +90,20 @@ function SignedInNotificationBell() {
     }
 
     refreshCount();
+    function refreshVisible() {
+      if (document.visibilityState === "visible") refreshCount();
+    }
+    const timer = window.setInterval(refreshVisible, 30_000);
+    window.addEventListener("focus", refreshVisible);
     window.addEventListener(
       "giu:notification-updated",
       handleNotificationUpdate,
     );
 
     return () => {
-      controller.abort();
+      controller?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshVisible);
       window.removeEventListener(
         "giu:notification-updated",
         handleNotificationUpdate,
@@ -152,7 +162,6 @@ function SignedInNotificationBell() {
       className="notification-disclosure"
       onToggle={handleToggle}
       ref={detailsRef}
-      style={{ position: "relative" }}
     >
       <summary
         aria-controls="notification-preview"
@@ -183,13 +192,10 @@ function SignedInNotificationBell() {
 
       <div
         id="notification-preview"
-        className="itinerary-panel"
+        className="itinerary-panel notification-preview"
         role="region"
         aria-labelledby="notification-preview-title"
         style={{
-          position: "absolute",
-          insetInlineEnd: 0,
-          top: "calc(100% + 0.5rem)",
           zIndex: 50,
           width: "min(25rem, calc(100vw - 2rem))",
           maxHeight: "min(70vh, 38rem)",

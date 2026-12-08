@@ -131,7 +131,7 @@ export function AuditHistory() {
         />
 
         <Button type="submit">Apply filters</Button>
-        <Button type="button" variant="secondary" onClick={clearFilters}>
+        <Button type="reset" variant="secondary" onClick={clearFilters}>
           Clear filters
         </Button>
       </form>
