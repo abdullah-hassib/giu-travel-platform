@@ -11,7 +11,9 @@ import { ConfirmDialog } from "../ui/confirm-dialog";
 import { Alert, PageState } from "../ui/status";
 import { ActivityForm, BudgetForm, DayForm, ItineraryForm, TransportForm } from "./forms";
 import { PrivateImage, UploadForm } from "./images";
-import { BudgetSummary, NativeTotals } from "./summary";
+import { BudgetSummary } from "./summary";
+import { CityGroups, DayHeading } from "./presentation";
+import { ItineraryBookingSearch } from "./booking-search";
 
 type Edit = { kind: "itinerary" } | { kind: "day"; value?: Day } | { kind: "activity"; day: Day; value?: Activity } | { kind: "budget"; day: Day; value?: Budget } | { kind: "transport"; day: Day; value?: Transport } | { kind: "image"; value: Activity };
 export function ItineraryEditor({ id }: { id: string }) {
@@ -51,14 +53,16 @@ function Editor({ ownerId, id }: { ownerId: string; id: string }) {
   if (edit?.kind === "image") { title = "Upload activity image"; form = <UploadForm {...formProps} count={edit.value.images.length} save={(body) => write(`/activities/${edit.value.id}/images`, "POST", body)} />; }
   return <div className="itinerary-page"><header><p className="eyebrow">Your journey, day by day</p><h1>{value.title}</h1><p className="lead">{value.startDate} · Countries: {value.countryCodes.join(", ")} · {value.visibility}</p><div className="actions"><Button disabled={disabled} onClick={() => setEdit({ kind: "itinerary" })}>Edit itinerary</Button><Button variant="secondary" disabled={pending} onClick={reload}>Refresh itinerary</Button><LinkButton href="/my/itineraries" variant="quiet">My itineraries</LinkButton></div></header>
     {notice && <Alert tone="success">{notice}</Alert>}{error && <Alert tone="error">{error}{blocked && <p>Editing is paused because the current state is uncertain or changed. Refresh the itinerary before continuing.</p>}</Alert>}
-    <section className="itinerary-panel"><h2>Consecutive city groups</h2>{value.cityGroups.length ? value.cityGroups.map((group) => <div className="itinerary-group" key={`${group.cityId}:${group.firstDayNumber}`}><h3>{group.cityName}</h3><p>From day {group.firstDayNumber} · {group.dayCount} days · {group.startDate} to {group.endDate}</p><NativeTotals totals={group.budgetTotals} /></div>) : <p>No days yet. Add your first city below.</p>}</section>
+    {value.clonedFrom && <Alert>Private copy of an itinerary by {value.clonedFrom.authorName}. Your changes are independent of the original.</Alert>}
+    {value.visibility === "public" && <LinkButton href={`/itineraries/${value.id}`} variant="secondary">View public itinerary and share</LinkButton>}
+    <CityGroups groups={value.cityGroups} />
     <section aria-labelledby="days-title"><div className="itinerary-section-heading"><h2 id="days-title">Days ({value.days.length}/60)</h2><Button disabled={disabled || value.days.length >= 60} onClick={() => setEdit({ kind: "day" })}>Add day</Button></div>
       {value.days.length >= 60 && <p role="status">The sixty-day limit has been reached.</p>}
-      {value.days.map((day, index) => <section className="itinerary-day itinerary-panel" key={day.id} aria-label={`Day ${day.dayNumber}`}><header><h3>Day {day.dayNumber} · {day.cityName}</h3><p><time dateTime={day.date}>{day.date}</time></p><p>{day.notes}</p><div className="actions">
+      {value.days.map((day, index) => <section className="itinerary-day itinerary-panel" key={day.id} aria-label={`Day ${day.dayNumber}`}><DayHeading day={day}><div className="actions">
         <Button variant="secondary" disabled={disabled || index === 0} aria-label={`Move day ${day.dayNumber} up`} onClick={() => void write(`${base}/days/reorder`, "PATCH", { dayIds: reordered(value.days.map((d) => d.id), day.id, -1) }).catch(() => undefined)}>Move up</Button>
         <Button variant="secondary" disabled={disabled || index === value.days.length - 1} aria-label={`Move day ${day.dayNumber} down`} onClick={() => void write(`${base}/days/reorder`, "PATCH", { dayIds: reordered(value.days.map((d) => d.id), day.id, 1) }).catch(() => undefined)}>Move down</Button>
         <Button variant="quiet" disabled={disabled} onClick={() => setEdit({ kind: "day", value: day })}>Edit day</Button><Button variant="danger" disabled={disabled} onClick={() => remove(`${base}/days/${day.id}`, "day", "All activities, photos, budget entries and transport costs assigned to this day will also be removed. Remaining dates and groups will be recalculated.")}>Delete day</Button>
-      </div></header>
+      </div></DayHeading>
         <section className="itinerary-subsection"><div className="itinerary-section-heading"><h4>Activities</h4><Button variant="secondary" disabled={disabled} onClick={() => setEdit({ kind: "activity", day })}>Add activity</Button></div>{!day.activities.length && <p className="muted">No activities planned.</p>}
           {day.activities.map((activity) => <article className="itinerary-entry" key={activity.id} aria-label={activity.name}><h4>{activity.name}</h4><p>{activity.description}</p>{activity.time && <p>{activity.time} (local time)</p>}{activity.cost && <p>{money(activity.cost.amountMinor, activity.cost.currency)}</p>}<div className="actions"><Button variant="quiet" disabled={disabled} onClick={() => setEdit({ kind: "activity", day, value: activity })}>Edit activity</Button><Button variant="danger" disabled={disabled} onClick={() => remove(`/activities/${activity.id}`, "activity", "Its photos and activity cost will also be removed.")}>Delete activity</Button><Button variant="secondary" disabled={disabled || activity.images.length >= 5} onClick={() => setEdit({ kind: "image", value: activity })}>Upload image</Button></div><p className="muted">{activity.images.length}/5 photos</p>
             <div className="itinerary-photos">{activity.images.map((image, i) => <figure key={image.id}><PrivateImage url={image.url} alt={`${activity.name} photo ${i + 1}`} /><figcaption><Button variant="danger" disabled={disabled} onClick={() => remove(`/activities/${activity.id}/images/${image.id}`, "photo")}>Delete photo</Button></figcaption></figure>)}</div>
@@ -69,6 +73,7 @@ function Editor({ ownerId, id }: { ownerId: string; id: string }) {
       </section>)}
     </section>
     <BudgetSummary itinerary={value} />
+    <ItineraryBookingSearch key={`${value.id}:${value.revision}`} itinerary={value} />
     <ConfirmDialog open={!!edit} title={title} confirmLabel={edit?.kind === "image" ? "Upload image" : "Save changes"} pending={pending} onCancel={() => setEdit(null)} onConfirm={() => { const form = document.getElementById(formId); if (form instanceof HTMLFormElement) form.requestSubmit(); }}>
       {edit && <div key={`${title}:${value.revision}`}>{form}</div>}
     </ConfirmDialog>

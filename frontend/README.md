@@ -1,6 +1,6 @@
 # GIU Travel frontend
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds registration, login completion, password change, profile preferences and confirmed deactivation; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administrator workflows; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). H1, H2 and H4 are merged into develop. [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary/day/activity/photo/budget/transport editor and server FX summary; read [ITINERARIES.md](docs/ITINERARIES.md). H3 checkout PR #60 and other owners' feature branches remain separate. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds accounts; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administration; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary editor, budgets and FX; read [ITINERARIES.md](docs/ITINERARIES.md). These are merged into develop. [H6 / issue #55](https://github.com/abdullah-hassib/giu-travel-platform/issues/55) adds public discovery/detail, sharing/cloning and private itinerary-derived hotel/flight search; read [PUBLIC_ITINERARIES.md](docs/PUBLIC_ITINERARIES.md). H3 checkout PR #60 and other owners' feature branches remain separate. The NestJS backend is unchanged.
 
 ## Install and run
 
@@ -96,6 +96,10 @@ All `@/` imports resolve to `frontend/src/`. Use these paths across feature bran
 | `@/lib/itineraries/money` | Exact decimal-text/minor-unit parsing and formatting, including JPY and safe-integer bounds. No client FX. |
 | `@/components/itineraries/reference-select` | Small API-backed country/city/attraction fallback; documented swap point for Kuwaity. |
 | `@/components/accounts/currency-select` | Existing H2 currency adapter. Optional `context="amount"` supports H5 without changing profile defaults; uses the same loader. |
+| `@/lib/itineraries/contracts` | H6 `parsePublicItinerary`/`parsePublicPage` require public author/visibility/media scope; H5 `parseItinerary` still requires the current owner. |
+| `@/components/itineraries/presentation` | Shared `CityGroups`/`DayHeading` over validated server-derived data. |
+| `@/lib/itineraries/search-contracts` | Real hotel/flight query and response contracts plus `HotelHandoff`/`FlightHandoff` callback payloads; no assumed teammate route. |
+| `@/components/itineraries/booking-search` | Owner-editor `ItineraryBookingSearch`, with optional reviewed teammate selection callbacks. |
 
 ```tsx
 "use client";
@@ -122,6 +126,8 @@ Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` 
 H4 adds administration contract/browser checks for direct URL protection, fixed-ten-row account and combined booking filters/pagination, confirmed bodyless status changes, protected targets, temporary-password resets and H2's forced-change flow, moderator/provider validation, backend errors, 401/403 handling, loading/empty/recovery and responsive tables. See [H4 verification](docs/ADMINISTRATION.md#verification) for final results and real-backend limits.
 
 H5 adds a controlled create -> multi-day reorder -> activity -> actual multipart photo -> budget/transport -> backend FX summary -> reload journey, plus CRUD, precision, limits, privacy, reference failures and error recovery. Private photo reads use `api.request<Blob>(path, { responseType: "blob" })`, with the same no-store/session/refresh boundary as JSON and revoked component-scoped object URLs. No image bytes are sent through Next's public image optimizer. See [H5 verification and limits](docs/ITINERARIES.md#verification). Test-only FX results are synthetic, and tests never call an external rate provider.
+
+H6 uses uncached public reads on `/itineraries` and `/itineraries/[id]`, with focus/pageshow/visible-interval revalidation and no shared itinerary-data cache. Source reads failing visibility checks remove retained detail/media. Cloning is explicit, requires traveler access and preserves attribution in a fresh private copy. Owner hotel/flight searches display backend selections/results without holds or invented booking links; optional callbacks await MK/Adham's reviewed routes. See [H6 contracts, rendering and verification](docs/PUBLIC_ITINERARIES.md).
 
 Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
 

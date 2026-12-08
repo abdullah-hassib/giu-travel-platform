@@ -22,7 +22,8 @@ export function ItineraryForm({ formId, pending, save, value, inline = false }: 
     if (pending) return;
     const title = String(data.get("title") ?? "").trim(), startDate = String(data.get("startDate") ?? "");
     if (!isLength(title, { min: 1, max: 100 }) || !calendarDate(startDate) || !countries.length || countries.some((c) => !options.some((o) => o.id === c))) { setError("Enter a title of 1–100 characters, a valid start date and at least one available official country."); return; }
-    setError(""); try { await save({ title, startDate, countryCodes: countries, ...(value && { visibility: data.get("visibility") }) }); } catch (failure) { setError(errorMessage(failure)); }
+    const body = value ? { ...(title !== value.title && { title }), ...(startDate !== value.startDate && { startDate }), ...(JSON.stringify([...countries].sort()) !== JSON.stringify([...value.countryCodes].sort()) && { countryCodes: countries }), ...(data.get("visibility") !== value.visibility && { visibility: data.get("visibility") }) } : { title, startDate, countryCodes: countries };
+    setError(""); try { await save(body); } catch (failure) { setError(errorMessage(failure)); }
   }
   return <Frame id={formId} error={error} submit={submit}>
     <FormField label="Itinerary title" name="title" defaultValue={value?.title} required disabled={pending} />
