@@ -9,6 +9,8 @@ export interface RequestOptions {
   body?: FormData;
   signal?: AbortSignal;
   access?: "public" | "session";
+  /** Credential-check endpoints can return a business 401 without an expired session. */
+  retryUnauthorized?: boolean;
 }
 
 export interface TransportDependencies {
@@ -56,7 +58,7 @@ export function createApiClient(deps: TransportDependencies) {
     const execute = async () => {
       let response = await send(path, options);
       const authEndpoint = /^\/auth\/(login|logout|refresh)(?:\?|$)/.test(path);
-      if (response.status === 401 && options.access !== "public" && !authEndpoint) {
+      if (response.status === 401 && options.access !== "public" && !authEndpoint && options.retryUnauthorized !== false) {
         if (!deps.canRefresh()) {
           deps.notify("expired");
           throw await responseError(response);
