@@ -9,10 +9,10 @@ async function seed(page: Page, type = "hotel", scenario = "normal") {
   await page.route("**/api/__checkout/current", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ paymentId: result.paymentId }) }));
   return result;
 }
-async function login(page: Page, email = "traveler@example.test") {
+async function login(page: Page, email = "traveler@example.test", password = "ControlledFixture1") {
   await page.goto("/login");
   await page.getByLabel(/^Email address/).fill(email);
-  await page.getByLabel(/^Password/).fill("ControlledFixture1");
+  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(email.startsWith("admin") ? "/admin" : "/my");
 }
@@ -146,7 +146,7 @@ test("owner payment screen refetches booking settlement and shows refund links",
 });
 test("checkout and secure controls fit mobile and tablet", async ({ page }, testInfo) => {
   await open(page, "flight");
-  for (const width of [320, 768]) {
+  for (const width of [320, 375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.getByRole("heading", { name: "Review your booking policies" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -165,4 +165,45 @@ test("payment/refund denials do not display private details or refresh on 403", 
   await expect(page.getByRole("heading", { name: "Refund status is unavailable" })).toBeVisible();
   expect((await (await page.request.get("/api/__fixture/stats")).json()).refresh).toBe(before.refresh);
   await expect(page.getByText("$120.00 USD", { exact: true })).toHaveCount(0);
+});
+
+test("expired access during checkout refreshes once without duplicating policy acceptance or payment creation", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("checkbox", { name: /^I accept/ })).toBeVisible();
+  expect((await page.request.get("/api/__fixture/expire")).status()).toBe(204);
+  // Expiring a fixture session resets its refresh counters.
+  const before = await (await page.request.get("/api/__fixture/stats")).json();
+  await initiate(page);
+  const after = await (await page.request.get("/api/__fixture/stats")).json();
+  expect(after.refresh - before.refresh).toBe(1);
+  const counts = await (await page.request.get(`/api/__checkout/stats?key=hotel:${bookingId}`)).json();
+  expect(counts).toMatchObject({ accept: 1, create: 1, retry: 0, confirm: 0 });
+  await expect(page.getByRole("heading", { name: "Review & pay" })).toBeVisible();
+});
+
+test("H2 password-change 204 revokes open checkout across tabs and requires fresh consent after login", async ({ page, context }) => {
+  await seed(page);
+  const email = "checkout-password-integration@example.test";
+  await login(page, email);
+  await page.goto(`/checkout/hotel/${bookingId}`);
+  await initiate(page);
+  const passwordTab = await context.newPage();
+  await passwordTab.goto("/account/password");
+  await passwordTab.getByLabel(/^Current password/).fill("ControlledFixture1");
+  await passwordTab.getByLabel(/^New password/).fill("CheckoutChangedPassword2");
+  await passwordTab.getByLabel(/^Confirm new password/).fill("CheckoutChangedPassword2");
+  const changed = passwordTab.waitForResponse((response) => response.url().endsWith("/api/auth/change-password"));
+  await passwordTab.getByRole("button", { name: "Change password", exact: true }).click();
+  expect((await changed).status()).toBe(204);
+  await expect(passwordTab).toHaveURL("/login?reason=password-changed");
+  await expect(page).toHaveURL(/\/login\?returnTo=/);
+  await expect(page.getByRole("button", { name: "Pay with Stripe (test mode)" })).toHaveCount(0);
+  expect((await context.cookies()).filter((cookie) => cookie.name.startsWith("giu_"))).toHaveLength(0);
+  await login(page, email, "CheckoutChangedPassword2");
+  await page.goto(`/checkout/hotel/${bookingId}`);
+  await expect(page.getByRole("checkbox", { name: /^I accept/ })).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Continue to secure payment" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Pay with Stripe (test mode)" })).toHaveCount(0);
+  const counts = await (await page.request.get(`/api/__checkout/stats?key=hotel:${bookingId}`)).json();
+  expect(counts).toMatchObject({ accept: 1, create: 1, retry: 0, confirm: 0 });
 });

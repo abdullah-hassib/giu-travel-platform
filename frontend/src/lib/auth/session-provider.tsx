@@ -17,6 +17,7 @@ type SessionContextValue = SessionState & {
   reload: () => Promise<void>;
   login: (form: FormData) => Promise<User>;
   logout: () => Promise<void>;
+  endSession: (destination: "/" | "/login?reason=password-changed") => void;
 };
 const SessionContext = createContext<SessionContextValue | null>(null);
 
@@ -75,7 +76,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     publishSession("expired");
   }, []);
 
-  return <SessionContext.Provider value={{ ...state, reload, login, logout }}>{children}</SessionContext.Provider>;
+  const endSession = useCallback((destination: "/" | "/login?reason=password-changed") => {
+    // Called only after backend 204 (password change/deactivation). A document
+    // navigation prevents a private-page guest redirect competing with this destination.
+    publishSession("expired");
+    window.location.replace(destination);
+  }, []);
+
+  return <SessionContext.Provider value={{ ...state, reload, login, logout, endSession }}>{children}</SessionContext.Provider>;
 }
 
 export function useAuth(): SessionContextValue {

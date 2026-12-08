@@ -1,6 +1,6 @@
 # H3 shared checkout and owner status
 
-Issue [#52](https://github.com/abdullah-hassib/giu-travel-platform/issues/52), PAY-01/02/03/04. This frontend slice uses the existing backend contracts without modifying booking, payment, refund, authentication or authorization modules. H2 PR #59 and flight PR #58 are separate from this branch.
+Issue [#52](https://github.com/abdullah-hassib/giu-travel-platform/issues/52), PAY-01/02/03/04. This frontend slice uses the existing backend contracts without modifying booking, payment, refund, authentication or authorization modules. H7 Phase A integrates develop `5341619` (merged H1/H2/H4/H5/H6) into H3 PR #60 for review. Draft flight PR #58 and other teammate frontend contributions remain separate. See [the conflict-resolution and acceptance record](H3_INTEGRATION.md).
 
 ## Team entry points
 
@@ -73,7 +73,7 @@ Official references: [React Stripe.js Elements](https://docs.stripe.com/sdks/str
 
 ## Verification
 
-On December 8, 2026, Node 24: `npm ci` passed (zero reported vulnerabilities), lint with zero warnings passed, strict typecheck passed, production build passed, and the complete controlled suite passed **57 checks (20 contracts, 37 Chromium)**. H3 adds 27 checks to H1's 30. Rendered synthetic checkout screenshots were inspected at 320/768 pixels, with no horizontal overflow.
+The original H3-only validation on December 8, 2026, Node 24 passed **57 checks (20 contracts, 37 Chromium)**, comprising 27 H3 checks plus H1's 30, along with clean installation, lint, strict typecheck and production build. Synthetic checkout screenshots were inspected at 320/768 pixels. This historical count is not the current combined suite; see [H7 Phase A validation](H3_INTEGRATION.md) for integration results.
 
 The test harness runs a real production Next.js app against an isolated synthetic HTTP backend. Playwright supplies a test-only Stripe.js script boundary stub; the application contains no demo-payment path or SDK substitute. Tests cover both booking types, exact acceptance/create bodies, stale token 409, expiry, decline/retry, duplicate clicks, reload/backend reuse, null secrets, processing, required-action/network outcomes, pending-versus-confirmed settlement, all refund states, unauthorized/foreign resources, safe returns, mobile layouts and H1 cookie/refresh regressions.
 
