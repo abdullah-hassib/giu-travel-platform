@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Alert, PageState, Skeleton } from "@/components/ui/status";
+import { checkoutPath } from "@/lib/checkout/navigation";
+import { isId } from "@/lib/checkout/contracts";
 import { api } from "@/lib/api/client";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import type { Flight } from "../flight-contracts";
@@ -109,7 +111,7 @@ function HoldSummary({ result }: { result: SeatHold }) {
     <BookingPrice price={result.booking} />
     <p>Booking ID <strong>{result.booking.id}</strong></p>
     <p>Hold expiry <time dateTime={result.hold.expiresAt}>{new Date(expires).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time> (your local time)</p>
-    {expired ? <Alert>Start a new search to check current availability.</Alert> : <Alert>Shared checkout is awaiting integration.</Alert>}
+    {expired ? <Alert>Start a new search to check current availability.</Alert> : isId(result.booking.id) ? <LinkButton href={checkoutPath("flight", result.booking.id, `/my/flight-bookings/${result.booking.id}`)}>Continue to checkout</LinkButton> : <Alert tone="error">The service returned an invalid booking reference. Open your bookings to recover the hold.</Alert>}
   </section>;
 }
 

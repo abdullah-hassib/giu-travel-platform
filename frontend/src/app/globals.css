@@ -36,7 +36,7 @@ main { min-height: calc(100dvh - 195px); }
 .brand-mark { width: 38px; height: 38px; background: var(--ink); color: var(--gold); display: grid; place-items: center; border-radius: 50%; box-shadow: 3px 3px 0 var(--brand); }
 .brand-mark svg { width: 24px; height: 24px; }
 .brand-light { font-weight: 400; }
-.main-nav { display: flex; gap: 1.6rem; font-size: .85rem; align-items: center; }
+.main-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; font-size: .85rem; align-items: center; }
 .main-nav a { padding-block: .5rem; }
 .main-nav a:hover, .text-link:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 5px; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: .85rem; }
@@ -162,7 +162,7 @@ main { min-height: calc(100dvh - 195px); }
   .container { width: calc(100% - 36px); }
   .header-inner { min-height: 78px; gap: .75rem; flex-wrap: wrap; padding-block: 15px; }
   .brand { font-size: 1.15rem; }
-  .main-nav { order: 3; width: 100%; font-size: .8rem; gap: 1.5rem; }
+  .main-nav { order: 3; width: 100%; font-size: .8rem; gap: .25rem 1rem; }
   .header-actions { gap: .6rem; }
   .header-actions .role-chip { display: none; }
   .header-actions .button { min-height: 38px; padding: .5rem .8rem; font-size: .75rem; }
@@ -426,3 +426,133 @@ main { min-height: calc(100dvh - 195px); }
   .auth-form-side .login-card { padding-block: 0 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .destination-stage { animation: none; } }
+
+/* H4 administration extends the shared workspace without another design system. */
+.workspace-sidebar { min-width: 0; }
+.admin-page { min-width: 0; display: grid; gap: 24px; }
+.admin-heading h1 { font-size: clamp(2rem,4vw,3rem); margin: 15px 0; }
+.admin-heading p, .admin-panel p { overflow-wrap: anywhere; }
+.admin-panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.admin-panel > p, .admin-panel > .alert { margin-bottom: 20px; }
+.admin-panel h2 { font-size: 1.4rem; margin-bottom: 20px; }
+.admin-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: end; }
+.admin-filters > .button { justify-self: start; }
+.admin-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.admin-table caption { text-align: left; padding: 18px; font-weight: 700; }
+.admin-table th, .admin-table td { text-align: left; padding: 16px; vertical-align: top; border-top: 1px solid var(--line); min-width: 115px; max-width: 270px; overflow-wrap: anywhere; }
+.admin-table thead th { background: var(--paper); font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; }
+.admin-table th > span, .admin-table td > span { display: block; font-weight: 400; margin-top: 6px; }
+.admin-row-actions { display: grid; gap: 9px; }
+.admin-row-actions .button { font-size: .8rem; padding: 9px 12px; }
+.admin-status { display: inline-block; padding: 4px 9px; border: 1px solid var(--line); background: var(--paper); border-radius: 20px; font-size: .8rem; }
+.admin-table details { margin-top: 12px; }
+.admin-table summary { cursor: pointer; }
+.admin-table small { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+.confirm-dialog .form-stack { margin-block: 20px; }
+@media (max-width: 600px) { .admin-filters { grid-template-columns: 1fr; } .admin-panel { padding: 18px; } }
+
+/* H5 private itinerary editing uses the shared black/red/gold surfaces and controls. */
+.itinerary-page { min-width: 0; display: grid; gap: 26px; }
+.itinerary-page h1 { font-size: clamp(2.3rem,4vw,3.5rem); margin-block: 15px; overflow-wrap: anywhere; }
+.itinerary-page h2 { font-size: 1.7rem; margin-bottom: 20px; }
+.itinerary-page h3 { font-size: 1.35rem; margin-bottom: 10px; }
+.itinerary-page h4 { margin-block: 12px; }
+.itinerary-page .actions { margin-block: 18px; }
+.itinerary-panel { min-width: 0; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow-wrap: anywhere; }
+.itinerary-panel > summary { font-weight: 700; cursor: pointer; }
+.itinerary-panel[open] > summary { margin-bottom: 24px; }
+.itinerary-panel .button { font-size: .85rem; }
+.itinerary-list { display: grid; gap: 20px; padding: 0; margin: 0; list-style: none; }
+.itinerary-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-block: 16px; }
+.itinerary-section-heading > h2, .itinerary-section-heading > h4 { margin: 0; }
+.itinerary-day { margin-block: 20px; border-top: 4px solid var(--gold); }
+.itinerary-subsection { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 22px; }
+.itinerary-entry { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.itinerary-entry:last-child { border-bottom: 0; }
+.itinerary-entry p, .itinerary-page dd { overflow-wrap: anywhere; }
+.itinerary-group { margin-top: 18px; border-left: 3px solid var(--brand); padding-left: 15px; }
+.itinerary-totals { list-style: none; margin: 10px 0 18px; padding: 0; font-variant-numeric: tabular-nums; }
+.itinerary-check { display: flex; gap: 10px; align-items: center; }
+.itinerary-photos { display: flex; flex-wrap: wrap; gap: 16px; }
+.itinerary-photos figure { margin: 0; max-width: 100%; }
+.itinerary-photo { max-width: 100%; height: auto; object-fit: contain; border-radius: 7px; }
+.itinerary-page details > summary { cursor: pointer; }
+.itinerary-page dt { font-weight: 600; }
+.itinerary-page dd { margin-left: 0; margin-bottom: 10px; }
+.confirm-dialog { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.field select[multiple] { min-height: 160px; }
+@media (max-width: 600px) { .itinerary-panel { padding: 18px; } .itinerary-section-heading { align-items: start; flex-direction: column; } .itinerary-page .actions { gap: 10px; } }
+
+/* H6 public discovery and read-only booking search retain the shared visual language. */
+.itinerary-public { padding-block: 50px 75px; }
+.itinerary-search { padding-block: 22px; }
+.itinerary-search > section { margin-top: 25px; }
+.itinerary-panel > details { margin-top: 22px; }
+.itinerary-search article p { margin-top: 8px; }
+.itinerary-public .itinerary-list h2 { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .itinerary-public { padding-block: 28px; } }
+
+/* H2 account forms use the existing German-flag design tokens. */
+.accounts-public { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding-block: 65px; align-items: start; }
+.accounts-public > div { position: sticky; top: 45px; }
+.accounts-public h1 { font-size: clamp(3rem,5vw,4.5rem); margin-block: 25px; }
+.account-page { padding-block: 45px 65px; }
+.account-page > h1 { font-size: clamp(2.5rem,4vw,3.5rem); margin-block: 15px; }
+.account-page > .lead { margin-bottom: 30px; }
+.account-panel { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; background: var(--surface); }
+.account-panel h2 { font-size: 1.6rem; margin-bottom: 12px; }
+.account-panel > .muted { margin-bottom: 24px; font-size: .88rem; overflow-wrap: anywhere; }
+.account-columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+.account-side { display: grid; gap: 24px; }
+.password-panel { max-width: 620px; margin-inline: auto; }
+.password-panel h1 { font-size: 2.2rem; margin-block: 15px 28px; }
+.password-panel > .button { margin-top: 24px; }
+.danger-zone { border-color: #d9a5a1; }
+.danger-zone h2 { color: var(--danger); }
+.field select { width: 100%; min-width: 0; padding: .85rem; background: white; border: 1px solid #aabbb3; border-radius: 7px; color: var(--ink); }
+.field select:disabled { opacity: .75; }
+.field .consent-label { display: flex; align-items: start; gap: 10px; font-weight: 400; }
+.consent-label input { width: 18px; height: 18px; min-width: 18px; padding: 0; margin-top: 2px; accent-color: var(--brand); }
+.alert--success { color: #20572f; background: #edf5ea; border-color: #b8d2b3; }
+@media (max-width: 700px) {
+  .accounts-public, .account-columns { grid-template-columns: 1fr; gap: 25px; }
+  .accounts-public { padding-block: 30px; }
+  .accounts-public > div { position: static; }
+  .accounts-public h1 { font-size: 2.8rem; }
+  .account-panel { padding: 22px; }
+  .account-page { padding-block: 30px; }
+}
+
+/* H3 shared owner checkout and status views. */
+.checkout-page { padding-block: 45px 65px; }
+.checkout-page > h1 { font-size: clamp(2.5rem,4vw,3.5rem); margin-block: 16px; }
+.checkout-page > .lead { font-size: .9rem; margin-bottom: 28px; overflow-wrap: anywhere; }
+.checkout-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 28px; align-items: start; }
+.checkout-main { display: grid; gap: 24px; min-width: 0; }
+.checkout-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; min-width: 0; overflow-wrap: anywhere; }
+.checkout-panel h2 { font-size: 1.6rem; margin-bottom: 20px; }
+.checkout-panel h3 { font-size: 1.1rem; margin-block: 24px 10px; letter-spacing: -.02em; }
+.checkout-panel p, .checkout-panel li { font-size: .9rem; }
+.checkout-panel > .alert { margin-block: 16px; }
+.checkout-sidebar { position: sticky; top: 25px; }
+.checkout-sidebar p { margin-block: 18px; }
+.checkout-total { font-size: 2rem; font-weight: 500; }
+.checkout-total small { font-size: .75rem; }
+.checkout-sidebar .actions { align-items: stretch; flex-direction: column; margin-bottom: 22px; }
+.checkout-facts { display: grid; gap: 12px; margin-block: 20px; }
+.checkout-facts > div { display: flex; gap: 20px; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.checkout-facts dt { color: var(--muted); font-size: .8rem; flex-shrink: 0; }
+.checkout-facts dd { margin: 0; font-size: .85rem; text-align: right; overflow-wrap: anywhere; }
+.checkout-consent { display: flex; gap: 12px; align-items: start; font-size: .9rem; margin-bottom: 22px; }
+.checkout-consent input { margin-top: 5px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--brand); }
+.baggage-row { padding-block: 12px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.checkout-page > .actions { margin-top: 25px; }
+@media (max-width:700px) {
+  .checkout-grid { grid-template-columns: 1fr; gap: 20px; }
+  .checkout-sidebar { position: static; grid-row: 1; }
+  .checkout-panel { padding: 20px; }
+  .checkout-page { padding-block: 30px; }
+  .checkout-facts > div { gap: 10px; }
+  .checkout-facts dt { flex-shrink: 1; min-width: 70px; }
+}

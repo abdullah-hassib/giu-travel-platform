@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Alert, PageState, Skeleton } from "@/components/ui/status";
+import { checkoutPath } from "@/lib/checkout/navigation";
+import { isId } from "@/lib/checkout/contracts";
 import { api } from "@/lib/api/client";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { saveDownload } from "@/lib/api/save-download";
@@ -138,6 +140,8 @@ export function BookingDetail({ id }: { id: string }) {
       {booking.refundMinor !== null && <p>Recorded refund amount {fare(booking.refundMinor, booking.currency)}.</p>}
       {notice && <Alert tone={notice.success ? "success" : "error"}>{notice.message}</Alert>}
       <div className="actions">
+        {booking.status === "Pending Payment" && isId(booking.id) && <LinkButton href={checkoutPath("flight", booking.id, `/my/flight-bookings/${booking.id}`)}>Continue to checkout</LinkButton>}
+        {booking.paymentId && isId(booking.paymentId) && <LinkButton variant="secondary" href={`/payments/${booking.paymentId}`}>Payment and refund status</LinkButton>}
         {["Confirmed", "Completed"].includes(booking.status) && <Button type="button" variant="secondary"
           pending={action === "ticket"} disabled={!!action} onClick={() => void downloadTicket()}>Download e-ticket (PDF)</Button>}
         {booking.status === "Confirmed" && booking.refundPreview && <Button type="button" variant="danger"

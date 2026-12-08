@@ -1,6 +1,6 @@
-# H1 frontend foundation
+# GIU Travel frontend
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1. This slice provides the shared Next.js App Router / React / strict TypeScript foundation, minimal login/logout, real API-based session identity and guarded role-home shells. It does not implement registration/profile/password forms, administration CRUD, checkout, itineraries or other owners' feature pages. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds accounts; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administration; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary editor, budgets and FX; read [ITINERARIES.md](docs/ITINERARIES.md). These are merged into develop. [H6 / issue #55](https://github.com/abdullah-hassib/giu-travel-platform/issues/55) adds public discovery/detail, sharing/cloning and private itinerary-derived hotel/flight search; read [PUBLIC_ITINERARIES.md](docs/PUBLIC_ITINERARIES.md). H3 / issue #52 adds shared Stripe checkout and owner payment/refund status; read [CHECKOUT.md](docs/CHECKOUT.md). This H3 branch integrates develop through H6 for PR #60 review; teammate feature branches remain separate. The NestJS backend is unchanged.
 
 ## Install and run
 
@@ -14,6 +14,8 @@ npm run dev
 Open **http://localhost:3001**. NestJS remains **http://localhost:3000**, with Swagger at http://localhost:3000/api/docs. Start the backend separately using [its existing instructions](../backend/README.md). Keep the same browser hostname throughout; do not mix localhost and 127.0.0.1. H1 does not start or modify Atlas, seed accounts or create private configuration.
 
 The default upstream needs no environment file. `API_PROXY_ORIGIN` may select another HTTP(S) origin when starting/building Next; it is server-side configuration, without `NEXT_PUBLIC_`. The placeholder [environment template](.env.example) contains no credentials. Never copy backend secrets into this frontend. Next rewrites are fixed in the **build**: rebuild after changing the upstream for `npm start`.
+
+For checkout, configure **only** a Stripe test-mode public key as `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in your private frontend environment or build environment. It is deliberately public browser configuration. Missing keys, live keys and secret-key prefixes disable payment initialization. Never copy `STRIPE_SECRET_KEY` or `STRIPE_WEBHOOK_SECRET` into Next.js. Rebuild after changing the public key. No key is supplied by this repository, and this work does not read or create private environment files.
 
 ```powershell
 npm run lint
@@ -55,7 +57,7 @@ This issue deliberately does not implement authenticated dynamic SSR; the offici
 
 ## Shared session and route map
 
-`useAuth()` exposes `status: loading | guest | authenticated | error`, sanitized `user`, safe `error`, `reload()`, `login(FormData)` and `logout()`. It is already provided by the root layout. `SessionGuard` is UX-only, blocks disallowed/unknown roles and respects `mustChangePassword` from the backend. Failed identity/refresh cannot leave a private workspace rendered as authenticated.
+`useAuth()` exposes `status: loading | guest | authenticated | error`, sanitized `user`, safe `error`, `reload()`, `login(FormData)` and `logout()`. H2 adds `endSession(destination)` for use only after a confirmed backend 204 from password change/deactivation; it clears session UX across tabs and performs a fixed internal document navigation. It is already provided by the root layout. `SessionGuard` is UX-only, blocks disallowed/unknown roles and respects `mustChangePassword` from the backend. Failed identity/refresh cannot leave a private workspace rendered as authenticated.
 
 | Backend role | Role home | Navigation extension owners |
 | --- | --- | --- |
@@ -64,7 +66,7 @@ This issue deliberately does not implement authenticated dynamic SSR; the offici
 | `airline_moderator` | `/moderator/airline` | Adham |
 | `hotel_moderator` | `/moderator/hotel` | MK |
 
-The runtime parser checks exact role/status codes and DTO fields. Accounts may contain multiple roles; home priority is admin, airline moderator, hotel moderator, traveler (a documented UI choice). Explicit guards accept their supplied role set. No `moderator` catch-all role is invented. Temporary-password sessions land at `/account/password`, which is a restricted notice **without a password-change form** until the accounts issue supplies one. It does not bypass the backend restriction or claim that workflow is complete.
+The runtime parser checks exact role/status codes and DTO fields. Accounts may contain multiple roles; home priority is admin, airline moderator, hotel moderator, traveler (a documented UI choice). Explicit guards accept their supplied role set. No `moderator` catch-all role is invented. Temporary-password sessions land at H2's working `/account/password` form. Other protected content stays hidden; identity, refresh, logout and password change remain the only backend-allowed operations. A successful change revokes sessions and requires sign-in again.
 
 Guests go to `/login?returnTo=...` preserving path/query/hash. `safeReturnUrl` rejects external/protocol-relative URLs, backslashes, control characters, encoded bypasses and API/Next/login destinations. After sign-in a safe return wins, otherwise the role home is used. A returned route still runs its own role guard; login never grants its permissions. `mustChangePassword` takes priority. Buttons/slots for unfinished features are visibly unavailable, not fake results or dead links.
 
@@ -90,6 +92,19 @@ All `@/` imports resolve to `frontend/src/`. Use these paths across feature bran
 | `@/components/ui/status` | `Alert` (info/success/error), `PageState` (empty/error/loading), `Skeleton`. |
 | `@/components/ui/confirm-dialog` | Native modal, safe initial focus/Escape/focus restore; caller controls open/pending/errors and invokes real mutation. |
 | `@/components/ui/pagination` | Server-meta Previous/Next; preserve filters; default business page size remains 10. |
+| `@/lib/checkout/navigation` | `checkoutPath(type, bookingId, returnTo?)` for a real server-created hold; safe internal return URL. |
+| `@/lib/checkout/contracts` | Runtime-validated `BookingType`, `PolicyReview`, `Payment`, `Refund` and shared public projections. |
+| `@/components/checkout/payment-summary` | `PaymentSummary({ payment, booking })`, `RefundSummary({ refund })`; present only validated, owned backend data. |
+| `@/lib/admin/contracts` | Validated administration projections, fixed-ten-row page parsers, role/provider/status constants. |
+| `@/components/admin/shared` | `AdminIdentity`, `AdminHeading`, `StatusBadge`, `SelectField`, loading/error/empty `ListState`. |
+| `@/lib/itineraries/contracts` | Owned itinerary/day/activity/budget/transport types, runtime projections, server-order and summary consistency checks. |
+| `@/lib/itineraries/money` | Exact decimal-text/minor-unit parsing and formatting, including JPY and safe-integer bounds. No client FX. |
+| `@/components/itineraries/reference-select` | Small API-backed country/city/attraction fallback; documented swap point for Kuwaity. |
+| `@/components/accounts/currency-select` | Existing H2 currency adapter. Optional `context="amount"` supports H5 without changing profile defaults; uses the same loader. |
+| `@/lib/itineraries/contracts` | H6 `parsePublicItinerary`/`parsePublicPage` require public author/visibility/media scope; H5 `parseItinerary` still requires the current owner. |
+| `@/components/itineraries/presentation` | Shared `CityGroups`/`DayHeading` over validated server-derived data. |
+| `@/lib/itineraries/search-contracts` | Real hotel/flight query and response contracts plus `HotelHandoff`/`FlightHandoff` callback payloads; no assumed teammate route. |
+| `@/components/itineraries/booking-search` | Owner-editor `ItineraryBookingSearch`, with optional reviewed teammate selection callbacks. |
 
 ```tsx
 "use client";
@@ -102,7 +117,7 @@ import { SessionGuard } from "@/components/auth/session-guard";
 // A domain form owns its validation, mutation, success state and confirmation dialog.
 ```
 
-Use the global CSS tokens/utilities in `src/app/globals.css`; do not introduce another palette, root shell, transport, token store or independent component library. Scoped domain CSS is welcome. System fonts avoid a build-time font-network dependency. Mobile navigation wraps or scrolls within its container, and reduced motion, skip link, labels, focus outlines and native dialog keyboard handling are included. Kuwaity owns reference selectors; there are no duplicate location/currency lists here. Checkout/booking routes require a later agreed cross-owner contract and are not established by H1.
+Use the global CSS tokens/utilities in `src/app/globals.css`; do not introduce another palette, root shell, transport, token store or independent component library. Scoped domain CSS is welcome. System fonts avoid a build-time font-network dependency. Mobile navigation wraps or scrolls within its container, and reduced motion, skip link, labels, focus outlines and native dialog keyboard handling are included. Kuwaity owns reference selectors; there are no duplicate location/currency lists here. H3 establishes `/checkout/[type]/[bookingId]`, `/payments/[id]` and `/refunds/[id]`; booking creation and cancellation stay with MK/Adham. Their callers should use the documented helper after validating their own real booking response, without inventing an envelope or booking ID.
 
 ## Controlled verification versus live acceptance
 
@@ -111,9 +126,17 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. Test traces/videos are off. Screenshots use public/login shells only and are ignored.
+Playwright starts **only** a synthetic HTTP contract server on `127.0.0.1:4310` and a real production-built Next.js on `localhost:3101`. It refuses to reuse occupied servers or load private frontend `.env` files. No test imports/runs NestJS services, connects to Atlas, uses real accounts or sends Stripe traffic. Fixture credentials/identities are synthetic and confined to `tests/`; application pages contain no demo users. H3 intercepts the Stripe.js script in Playwright with a test-only boundary stub while the application imports official Stripe packages. The fixture's settlement transition models a webhook result; it does not deliver or verify a signed Stripe webhook. Test traces/videos are off. Screenshots use public/login or synthetic checkout data only and are ignored.
+
+H4 adds administration contract/browser checks for direct URL protection, fixed-ten-row account and combined booking filters/pagination, confirmed bodyless status changes, protected targets, temporary-password resets and H2's forced-change flow, moderator/provider validation, backend errors, 401/403 handling, loading/empty/recovery and responsive tables. See [H4 verification](docs/ADMINISTRATION.md#verification) for final results and real-backend limits.
+
+H5 adds a controlled create -> multi-day reorder -> activity -> actual multipart photo -> budget/transport -> backend FX summary -> reload journey, plus CRUD, precision, limits, privacy, reference failures and error recovery. Private photo reads use `api.request<Blob>(path, { responseType: "blob" })`, with the same no-store/session/refresh boundary as JSON and revoked component-scoped object URLs. No image bytes are sent through Next's public image optimizer. See [H5 verification and limits](docs/ITINERARIES.md#verification). Test-only FX results are synthetic, and tests never call an external rate provider.
+
+H6 uses uncached public reads on `/itineraries` and `/itineraries/[id]`, with focus/pageshow/visible-interval revalidation and no shared itinerary-data cache. Source reads failing visibility checks remove retained detail/media. Cloning is explicit, requires traveler access and preserves attribution in a fresh private copy. Owner hotel/flight searches display backend selections/results without holds or invented booking links; optional callbacks await MK/Adham's reviewed routes. See [H6 contracts, rendering and verification](docs/PUBLIC_ITINERARIES.md).
 
 Contract tests cover request/error/401/403/refresh boundaries, uncertain responses, return-URL attacks and correspondence with the real backend source. Chromium tests exercise actual rewrite Set-Cookie preservation and browser storage/HttpOnly/path behavior, safe role/guest/temporary-password UX, multi-tab rotation, clearing both cookies, confirmation keyboard behavior and mobile/desktop overflow. A controlled fixture proves Next/browser forwarding; **it does not prove real NestJS or production HTTPS integration**.
+
+H3 adds both booking types, exact policy/payment bodies, stale acceptance, expiry, decline/retry, duplicate clicks, backend reuse after reload, null secrets, processing, required-action and network outcomes, refund states, owner/role denials and mobile layouts. [H7 Phase A](docs/H3_INTEGRATION.md) records the combined suite and checkout/session regression checks after integrating develop through H6. Real Stripe Elements networking, card authentication/3DS and genuine NestJS/webhook settlement are not verified by these fixtures; see [H3 acceptance limits](docs/CHECKOUT.md#verification).
 
 `npm test` temporarily builds with the fixture upstream. Afterward, **run `npm run build` again** to restore the normal localhost:3000 production target before `npm start`. `npm run dev` always reads the normal current configuration. Optional `test:contracts` / `test:browser` select subsets (both still start the isolated servers).
 

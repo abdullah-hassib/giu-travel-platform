@@ -16,15 +16,20 @@
     "test:browser": "playwright test --project=chromium"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
+    "libphonenumber-js": "1.13.16",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "validator": "13.15.35"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/validator": "^13.15.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "typescript": "^5.9.0"

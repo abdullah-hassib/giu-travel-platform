@@ -9,6 +9,10 @@ export interface RequestOptions {
   body?: FormData;
   signal?: AbortSignal;
   access?: "public" | "session";
+  /** Credential-check endpoints can return a business 401 without an expired session. */
+  retryUnauthorized?: boolean;
+  /** Private image bytes use the same cookie/refresh boundary as JSON reads. */
+  responseType?: "json" | "blob";
 }
 
 export interface TransportDependencies {
@@ -44,9 +48,9 @@ export function createApiClient(deps: TransportDependencies) {
     }
   }
 
-  async function read<T>(response: Response): Promise<T> {
+  async function read<T>(response: Response, responseType?: "json" | "blob"): Promise<T> {
     if (response.status === 204) return undefined as T;
-    try { return await response.json() as T; }
+    try { return responseType === "blob" ? await response.blob() as T : await response.json() as T; }
     catch { throw new ApiError(502, {}, "The service returned an unreadable response."); }
   }
 
@@ -60,7 +64,7 @@ export function createApiClient(deps: TransportDependencies) {
     const execute = async () => {
       let response = await send(path, options, accept);
       const authEndpoint = /^\/auth\/(login|logout|refresh)(?:\?|$)/.test(path);
-      if (response.status === 401 && options.access !== "public" && !authEndpoint) {
+      if (response.status === 401 && options.access !== "public" && !authEndpoint && options.retryUnauthorized !== false) {
         if (!deps.canRefresh()) {
           deps.notify("expired");
           throw await responseError(response);
@@ -83,7 +87,7 @@ export function createApiClient(deps: TransportDependencies) {
   }
 
   function request<T>(path: string, options: RequestOptions = {}) {
-    return withResponse<T>(path, options, "application/json", read<T>);
+    return withResponse<T>(path, options, options.responseType === "blob" ? "image/jpeg, image/png" : "application/json", (response) => read<T>(response, options.responseType));
   }
 
   function downloadFile(path: string, accept: string, format: string) {

@@ -4,6 +4,7 @@ export type BookingGroup = (typeof bookingGroups)[number];
 export interface FlightBooking {
   id: string;
   reference: string | null;
+  paymentId?: string | null;
   status: "Pending Payment" | "Confirmed" | "Completed" | "Expired" | "Cancelled";
   segments: {
     flightId: string;
