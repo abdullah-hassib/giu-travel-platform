@@ -8,17 +8,20 @@ import { FormField } from "../ui/form-field";
 import { Alert } from "../ui/status";
 
 export function PrivateImage({ url, alt }: { url: string; alt: string }) {
+  return <ItineraryImage url={url} alt={alt} access="session" />;
+}
+export function ItineraryImage({ url, alt, access }: { url: string; alt: string; access: "public" | "session" }) {
   const [state, setState] = useState<{ key: string; src: string; error: string }>({ key: "", src: "", error: "" });
   const [attempt, retry] = useState(0), key = `${url}:${attempt}`;
   useEffect(() => {
     const controller = new AbortController(); let local = "";
-    void api.request<Blob>(url.slice(4), { responseType: "blob", signal: controller.signal }).then((blob) => {
-      if (!["image/jpeg", "image/png"].includes(blob.type) || blob.size < 1 || blob.size > MAX_IMAGE_BYTES) throw new Error("The private image could not be read.");
+    void api.request<Blob>(url.slice(4), { responseType: "blob", access, signal: controller.signal }).then((blob) => {
+      if (!["image/jpeg", "image/png"].includes(blob.type) || blob.size < 1 || blob.size > MAX_IMAGE_BYTES) throw new Error("The image could not be read.");
       if (!controller.signal.aborted) { local = URL.createObjectURL(blob); setState({ key, src: local, error: "" }); }
     }).catch((failure) => { if (!controller.signal.aborted) setState({ key, src: "", error: errorMessage(failure) }); });
     return () => { controller.abort(); if (local) URL.revokeObjectURL(local); };
-  }, [url, key]);
-  if (state.key !== key) return <span role="status">Loading private image…</span>;
+  }, [url, key, access]);
+  if (state.key !== key) return <span role="status">Loading image…</span>;
   if (state.error) return <div><p role="alert">{state.error}</p><Button variant="secondary" onClick={() => retry((n) => n + 1)}>Retry image</Button></div>;
   // Native blob image avoids forwarding private bytes through Next image optimization.
   // eslint-disable-next-line @next/next/no-img-element

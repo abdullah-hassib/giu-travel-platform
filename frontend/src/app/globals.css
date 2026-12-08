@@ -484,6 +484,15 @@ main { min-height: calc(100dvh - 195px); }
 .field select[multiple] { min-height: 160px; }
 @media (max-width: 600px) { .itinerary-panel { padding: 18px; } .itinerary-section-heading { align-items: start; flex-direction: column; } .itinerary-page .actions { gap: 10px; } }
 
+/* H6 public discovery and read-only booking search retain the shared visual language. */
+.itinerary-public { padding-block: 50px 75px; }
+.itinerary-search { padding-block: 22px; }
+.itinerary-search > section { margin-top: 25px; }
+.itinerary-panel > details { margin-top: 22px; }
+.itinerary-search article p { margin-top: 8px; }
+.itinerary-public .itinerary-list h2 { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .itinerary-public { padding-block: 28px; } }
+
 /* H2 account forms use the existing German-flag design tokens. */
 .accounts-public { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding-block: 65px; align-items: start; }
 .accounts-public > div { position: sticky; top: 45px; }

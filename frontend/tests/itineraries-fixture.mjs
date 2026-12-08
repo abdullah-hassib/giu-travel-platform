@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 const csv = (name) => { const [header, ...rows] = readFileSync(`../backend/data/reference/${name}.csv`, "utf8").trim().split(/\r?\n/); const keys = header.split(","); return rows.map((row) => Object.fromEntries(row.split(",").map((v, i) => [keys[i], v]))); };
-const countries = csv("Countries"), cities = csv("Cities"), attractions = csv("Attractions"), currencies = [...new Set(countries.map((c) => c.currency))].map((code) => ({ code }));
+const countries = csv("Countries"), cities = csv("Cities"), attractions = csv("Attractions"), airports = csv("Airports"), currencies = [...new Set(countries.map((c) => c.currency))].map((code) => ({ code }));
 const categories = ["food", "accommodation", "in_city_transport", "activities", "intercity_transport"];
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=", "base64");
 let active = false, rows = new Map(), sequence = 12000, failure = null, fx = "normal", calls = [];
@@ -44,6 +44,20 @@ function convert(summary, currency) {
 }
 export async function handleItineraries(req, res, ctx) {
   const url = new URL(req.url, "http://controlled.invalid"), path = url.pathname;
+  if (path === "/api/__public/seed") {
+    const body = await ctx.bodyOf(req); active = true; rows = new Map(); sequence = 12000; failure = null; calls = []; fx = "normal";
+    const owner = ctx.session?.user.id ?? "507f1f77bcf86cd799439077";
+    for (let i = 0; i < (body.count ?? 12) + 2; i++) {
+      const value = create(owner, i < (body.count ?? 12) ? `Public journey ${i + 1}` : i === (body.count ?? 12) ? "Private excluded journey" : "Hidden excluded journey");
+      value.visibility = i === (body.count ?? 12) ? "private" : "public"; value.moderationHidden = i === (body.count ?? 12) + 1;
+      value.authorName = "Public Author"; value.startDate = "2027-06-01";
+      value.days = body.noDays ? [] : [day("cairo"), day("cairo"), day("paris")];
+      if (value.days.length) { const a = { id: newId(), name: "Public museum", description: "A shared activity", time: "10:30", cost: { amountMinor: 123, currency: "JPY" }, images: [] }; const imageId = `${randomUUID()}.png`; a.images = [{ id: imageId, url: `/api/activities/${a.id}/images/${imageId}` }]; value.days[0].activities.push(a); value.days[0].budgets.push({ id: newId(), category: "food", amountMinor: 1200, currency: "EGP" }); value.days[1].transportCosts.push({ id: newId(), dayId: value.days[1].id, fromCityId: "cairo", toCityId: "paris", mode: "train", amountMinor: 2000, currency: "EUR" }); }
+      rows.set(value.id, value);
+    }
+    return json(res, 200, { id: [...rows.keys()][0], privateId: [...rows.keys()][body.count ?? 12], hiddenId: [...rows.keys()][(body.count ?? 12) + 1] });
+  }
+  if (path === "/api/__public/hide") { const body = await ctx.bodyOf(req); const value = rows.get(body.id); if (value) value.moderationHidden = true; return json(res, 204); }
   if (path === "/api/__itineraries/seed") {
     const body = await ctx.bodyOf(req); active = true; rows = new Map(); sequence = 12000; failure = null; calls = []; fx = body.fx ?? "normal";
     if (ctx.session) ctx.session.user.preferredCurrency = body.currency ?? null;
@@ -53,13 +67,30 @@ export async function handleItineraries(req, res, ctx) {
   if (path === "/api/__itineraries/failure") { failure = await ctx.bodyOf(req); return json(res, 204); }
   if (path === "/api/__itineraries/fx") { fx = (await ctx.bodyOf(req)).mode; return json(res, 204); }
   if (path === "/api/__itineraries/stats") return json(res, 200, { calls });
-  if (active && ["countries", "cities", "attractions", "currencies"].some((k) => path === `/api/${k}`)) {
+  if (active && ["countries", "cities", "attractions", "currencies", "airports"].some((k) => path === `/api/${k}`)) {
     const kind = path.split("/").at(-1), q = url.searchParams;
-    let data = { countries, cities, attractions, currencies }[kind];
+    let data = { countries, cities, attractions, currencies, airports }[kind];
     if (kind === "cities" && q.get("countryCode")) data = data.filter((c) => c.country_code === q.get("countryCode"));
     if (kind === "attractions" && q.get("cityId")) data = data.filter((c) => c.city_id === q.get("cityId"));
     const page = Number(q.get("page") ?? 1);
     return json(res, 200, { data: data.slice((page - 1) * 10, page * 10), meta: { page, limit: 10, total: data.length, totalPages: Math.ceil(data.length / 10) } });
+  }
+  if (path.startsWith("/api/itineraries/public/")) {
+    if (failure && (!failure.match || (failure.exact ? path === failure.match : path.includes(failure.match)))) { const f = failure; failure = null; return fail(res, f.status, f.message ?? "Controlled public failure"); }
+    calls.push({ path, method: req.method, query: Object.fromEntries(url.searchParams) });
+    const visible = [...rows.values()].filter((r) => r.visibility === "public" && !r.moderationHidden);
+    const publicView = (value) => { const result = view(value); return { ...result, author: { id: value.ownerId, name: value.authorName ?? "Public Author" }, days: result.days.map((d) => ({ ...d, activities: d.activities.map((a) => ({ ...a, images: a.images.map((image) => ({ ...image, url: `/api/itineraries/public/${value.id}/activities/${a.id}/images/${image.id}` })) })) })) }; };
+    if (path.endsWith("/search")) {
+      const q = url.searchParams; let data = visible;
+      if (q.get("countryCode")) data = data.filter((r) => r.countryCodes.includes(q.get("countryCode")));
+      if (q.get("cityId")) data = data.filter((r) => r.days.some((d) => d.cityId === q.get("cityId")));
+      if (q.get("search")) data = data.filter((r) => `${r.title} ${r.countryCodes.map((code) => countries.find((c) => c.code === code)?.name).join(" ")} ${r.days.map((d) => cities.find((c) => c.city_id === d.cityId)?.name).join(" ")}`.toLowerCase().includes(q.get("search").toLowerCase()));
+      if (q.has("minDays")) data = data.filter((r) => r.days.length >= Number(q.get("minDays"))); if (q.has("maxDays")) data = data.filter((r) => r.days.length <= Number(q.get("maxDays")));
+      const page = Number(q.get("page") ?? 1); return json(res, 200, { data: data.slice((page - 1) * 10, page * 10).map(publicView), meta: { page, limit: 10, total: data.length, totalPages: Math.ceil(data.length / 10) } });
+    }
+    const parts = path.split("/"), value = visible.find((r) => r.id === parts[4]); if (!value) return fail(res, 404, "Public itinerary not found");
+    if (parts.length > 5) { const a = value.days.flatMap((d) => d.activities).find((a) => a.id === parts[6]); if (!a?.images.some((i) => i.id === parts[8])) return fail(res, 404, "Public image not found"); res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" }); res.end(png); return true; }
+    return json(res, 200, publicView(value));
   }
   if (!/^\/api\/(itineraries|activities|budgets|transport-costs)(\/|$)/.test(path)) return false;
   if (!ctx.session || ctx.session.expired || ctx.session.access !== ctx.cookies.giu_session) return fail(res, 401, "Authentication required");
@@ -67,8 +98,8 @@ export async function handleItineraries(req, res, ctx) {
   const ownerId = ctx.session.user.id;
   if (failure && (!failure.match || (failure.exact ? path === failure.match : path.includes(failure.match)))) { const f = failure; failure = null; return fail(res, f.status, f.message ?? "Controlled service failure"); }
   const method = req.method; let body;
-  if (["POST", "PATCH"].includes(method) && !path.endsWith("/images")) body = await ctx.bodyOf(req);
-  calls.push({ path, method, ...(body && { body }) });
+  if (["POST", "PATCH"].includes(method) && !path.endsWith("/images") && !path.endsWith("/clone")) body = await ctx.bodyOf(req);
+  calls.push({ path, method, query: Object.fromEntries(url.searchParams), ...(body && { body }) });
   if (path === "/api/itineraries") {
     if (method === "GET") { const data = [...rows.values()].filter((r) => r.ownerId === ownerId).map(view), page = Number(url.searchParams.get("page") ?? 1); return json(res, 200, { data: data.slice((page - 1) * 10, page * 10), meta: { page, limit: 10, total: data.length, totalPages: Math.ceil(data.length / 10) } }); }
     if (!body.title?.trim() || !body.countryCodes?.length) return fail(res, 400, "Invalid itinerary fields");
@@ -76,9 +107,28 @@ export async function handleItineraries(req, res, ctx) {
   }
   const parts = path.split("/").slice(2), entityId = parts[1];
   let value = parts[0] === "itineraries" ? rows.get(entityId) : [...rows.values()].find((r) => r.days.some((d) => d.activities.some((a) => a.id === entityId) || d.budgets.some((b) => b.id === entityId) || d.transportCosts.some((t) => t.id === entityId)));
+  if (parts[0] === "itineraries" && parts[2] === "clone") {
+    if (!value || value.visibility !== "public" || value.moderationHidden) return fail(res, 404, "Public itinerary not found");
+    const copy = { ...create(ownerId, value.title), countryCodes: [...value.countryCodes], startDate: value.startDate, clonedFrom: { itineraryId: value.id, authorId: value.ownerId, authorName: value.authorName ?? "Public Author" } };
+    copy.days = value.days.map((d) => { const next = { ...structuredClone(d), id: newId() }; next.activities = next.activities.map((a) => { const nextId = newId(); return { ...a, id: nextId, images: a.images.map(() => { const imageId = `${randomUUID()}.png`; return { id: imageId, url: `/api/activities/${nextId}/images/${imageId}` }; }) }; }); next.budgets = next.budgets.map((b) => ({ ...b, id: newId() })); next.transportCosts = next.transportCosts.map((t) => ({ ...t, id: newId(), dayId: next.id })); return next; }); rows.set(copy.id, copy); return json(res, 201, view(copy));
+  }
   if (!value || value.ownerId !== ownerId) return fail(res, 404, "Itinerary not found");
   const changed = (status = 200) => { value.revision++; value.updatedAt = "2026-12-08T01:00:00.000Z"; return json(res, status, view(value)); };
   if (parts[0] === "itineraries") {
+    if (parts[2] === "hotels") {
+      const q = url.searchParams, trip = view(value), chosen = trip.days.find((d) => d.id === q.get("dayId")); if (!chosen) return fail(res, 404, "Day not found in this itinerary");
+      const g = trip.cityGroups.find((g) => chosen.dayNumber >= g.firstDayNumber && chosen.dayNumber < g.firstDayNumber + g.dayCount), selection = { cityId: g.cityId, firstDayNumber: g.firstDayNumber, dayCount: g.dayCount, checkIn: g.startDate, checkOut: dayDate(value.startDate, g.firstDayNumber - 1 + g.dayCount) };
+      let data = Array.from({ length: 12 }, (_, i) => ({ id: (25000 + i).toString(16).padStart(24, "0"), name: `Synthetic hotel ${i + 1}`, cityId: g.cityId, countryCode: cities.find((c) => c.city_id === g.cityId).country_code, address: "Controlled address", starRating: 4, averageRating: 4.5, ratingCount: 10, freeRooms: 3, pricePerNightMinor: 12345 + i, currency: "USD" }));
+      if (q.has("minPriceMinor")) data = data.filter((h) => h.pricePerNightMinor >= Number(q.get("minPriceMinor"))); if (q.has("maxPriceMinor")) data = data.filter((h) => h.pricePerNightMinor <= Number(q.get("maxPriceMinor"))); if (q.has("minRating")) data = data.filter((h) => h.averageRating >= Number(q.get("minRating"))); const page = Number(q.get("page") ?? 1); return json(res, 200, { selection, data: data.slice((page - 1) * 10, page * 10), meta: { page, limit: 10, total: data.length, totalPages: Math.ceil(data.length / 10) } });
+    }
+    if (parts[2] === "flights") {
+      if (!value.days.length) return fail(res, 400, "Add a first itinerary day before searching flights");
+      const q = url.searchParams, origin = airports.find((a) => a.iata_code === q.get("originAirportCode")); if (!origin) return fail(res, 404, "Origin airport not found");
+      const cityId = value.days[0].cityId, destinations = airports.filter((a) => a.city_id === cityId), effective = destinations.filter((a) => a.iata_code !== origin.iata_code), departureDate = q.get("departureDate") ?? value.startDate, returnDate = q.get("returnDate") ?? (q.get("roundTrip") === "true" ? dayDate(value.startDate, value.days.length - 1) : null);
+      const passengers = Number(q.get("passengers") ?? 1), children = Number(q.get("children") ?? 0), infants = Number(q.get("infants") ?? 0), selection = { cityId, destinationAirportCodes: destinations.map((a) => a.iata_code), departureDate, returnDate }, criteria = { departureAirportCode: origin.iata_code, arrivalAirportCodes: effective.map((a) => a.iata_code), departureDate, returnDate, passengers, adults: passengers - children - infants, children, infants, seatsRequired: passengers - infants };
+      const leg = (inbound) => { const page = Number(q.get(inbound ? "returnPage" : "page") ?? 1), from = inbound ? effective[0] : origin, to = inbound ? origin : effective[0], cabin = q.get("cabinCategory") ?? "Economy"; const data = effective.length ? Array.from({ length: 12 }, (_, i) => ({ id: (26000 + (inbound ? 100 : 0) + i).toString(16).padStart(24, "0"), flightNumber: `SYN${inbound ? "R" : "O"}${i + 1}`, status: "Scheduled", airline: { id: "507f1f77bcf86cd799439098", name: "Synthetic Airline", code: "SYN" }, departureAirport: from, arrivalAirport: to, departureLocalDateTime: `${inbound ? returnDate : departureDate}T09:00:00+02:00`, arrivalLocalDateTime: `${inbound ? returnDate : departureDate}T12:00:00+02:00`, durationMinutes: 180, totalAmountMinor: 25000, currency: "USD", cabins: [{ category: cabin, pricePerSeatMinor: 25000, totalAmountMinor: 25000, availableSeats: 8, freeBags: 1, maxWeightPerBag: 23 }] })) : []; return { data: data.slice((page - 1) * 10, page * 10), meta: { page, limit: 10, total: data.length, totalPages: Math.ceil(data.length / 10) } }; };
+      return json(res, 200, { selection, criteria, outbound: leg(false), inbound: returnDate ? leg(true) : null });
+    }
     if (parts.length === 2) {
       if (method === "GET") return json(res, 200, view(value));
       if (method === "DELETE") { rows.delete(value.id); return json(res, 204); }
