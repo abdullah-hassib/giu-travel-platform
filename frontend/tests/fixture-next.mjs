@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 for (const file of [".env", ".env.local", ".env.production", ".env.production.local"]) {
   if (existsSync(file)) throw new Error("Move private frontend env files out of this test checkout before controlled proxy tests.");
 }
-const env = { ...process.env, API_PROXY_ORIGIN: "http://127.0.0.1:4310", NEXT_TELEMETRY_DISABLED: "1" };
+const env = { ...process.env, API_PROXY_ORIGIN: "http://127.0.0.1:4310", NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_controlledH3" };
 let child;
 process.on("SIGTERM", () => child?.kill());
 process.on("SIGINT", () => child?.kill());

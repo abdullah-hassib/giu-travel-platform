@@ -7,6 +7,7 @@ import isLength from "validator/lib/isLength.js";
 import { parsePhoneNumber } from "libphonenumber-js/max";
 import { handleAdmin } from "./admin-fixture.mjs";
 import { handleItineraries } from "./itineraries-fixture.mjs";
+import { handleCheckout } from "./checkout-fixture.mjs";
 
 const sessions = new Map();
 const accounts = new Map();
@@ -40,6 +41,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 createServer(async (request, response) => {
   const path = new URL(request.url, "http://fixture.invalid").pathname;
   const { cookies, session } = findSession(request);
+  if (await handleCheckout(request, response, session, cookies)) return;
   if (await handleAdmin(request, response, { session, cookies, accounts, hash, revoke, passwordValid, bodyOf })) return;
   if (await handleItineraries(request, response, { session, cookies, bodyOf })) return;
   if (path === "/api/health/live") return json(response, 200, { status: "ok" });

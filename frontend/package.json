@@ -16,6 +16,8 @@
     "test:browser": "playwright test --project=chromium"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
     "libphonenumber-js": "1.13.16",
     "next": "16.5.0",
     "react": "19.3.1",
