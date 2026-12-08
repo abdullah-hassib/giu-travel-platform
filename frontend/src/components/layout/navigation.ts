@@ -4,7 +4,7 @@ import type { NavigationItem } from "./workspace-layout";
 export const travelerNavigation: readonly NavigationItem[] = [
   { label: "Overview", href: "/my", available: true },
   { label: "My bookings", href: "/my/bookings", available: false },
-  { label: "My itineraries", href: "/my/itineraries", available: false },
+  { label: "My itineraries", href: "/my/itineraries", available: true },
   { label: "My account", href: "/account", available: true },
 ];
 export const adminNavigation: readonly NavigationItem[] = [

@@ -11,6 +11,8 @@ export interface RequestOptions {
   access?: "public" | "session";
   /** Credential-check endpoints can return a business 401 without an expired session. */
   retryUnauthorized?: boolean;
+  /** Private image bytes use the same cookie/refresh boundary as JSON reads. */
+  responseType?: "json" | "blob";
 }
 
 export interface TransportDependencies {
@@ -36,7 +38,7 @@ export function createApiClient(deps: TransportDependencies) {
     try {
       return await deps.fetch(apiPath(path), {
         method: options.method ?? "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
-        headers: { Accept: "application/json", ...(options.json !== undefined ? { "Content-Type": "application/json" } : {}) },
+        headers: { Accept: options.responseType === "blob" ? "image/jpeg, image/png" : "application/json", ...(options.json !== undefined ? { "Content-Type": "application/json" } : {}) },
         body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
         signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
       });
@@ -46,10 +48,10 @@ export function createApiClient(deps: TransportDependencies) {
     }
   }
 
-  async function read<T>(response: Response): Promise<T> {
+  async function read<T>(response: Response, responseType?: "json" | "blob"): Promise<T> {
     if (!response.ok) throw await responseError(response);
     if (response.status === 204) return undefined as T;
-    try { return await response.json() as T; }
+    try { return responseType === "blob" ? await response.blob() as T : await response.json() as T; }
     catch { throw new ApiError(502, {}, "The service returned an unreadable response."); }
   }
 
@@ -74,7 +76,7 @@ export function createApiClient(deps: TransportDependencies) {
         response = await send(path, options); // Exactly one retry of the original request.
         if (response.status === 401) deps.notify("expired");
       }
-      return read<T>(response);
+      return read<T>(response, options.responseType);
     };
     return options.access === "public" ? execute() : deps.lock(execute);
   }
