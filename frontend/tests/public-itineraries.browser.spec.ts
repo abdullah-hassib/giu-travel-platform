@@ -16,7 +16,8 @@ test("country/city/duration/keyword filters use exact API fields and invalid ran
 });
 test("guest detail shows only public author/content/media, native budgets and no owner booking APIs", async ({ page }) => {
   const { id } = await setup(page); const paths: string[] = []; page.on("request", (r) => paths.push(new URL(r.url()).pathname)); await page.goto(`/itineraries/${id}`); await expect(page.getByRole("heading", { level: 1, name: "Public journey 1" })).toBeVisible(); await expect(page.getByText("By Public Author", { exact: false })).toBeVisible(); await expect(page.getByRole("article", { name: "Public museum" })).toContainText("123 JPY"); await expect(page.getByRole("img", { name: "Public museum photo 1" })).toHaveJSProperty("naturalWidth", 1); await expect(page.getByRole("heading", { name: "Original-currency budget" })).toBeVisible();
-  expect(paths.some((p) => p.startsWith(`/api/itineraries/public/${id}/activities/`))).toBe(true); expect(paths.some((p) => /^\/api\/activities\//.test(p) || p.endsWith("/hotels") || p.endsWith("/flights") || p.endsWith("/budget-summary"))).toBe(false);
+  expect(paths.some((p) => p.startsWith(`/api/itineraries/public/${id}/activities/`))).toBe(true); // Next.js may prefetch the public /flights page via the new header link; only API requests can violate this ownership boundary.
+  expect(paths.some((p) => p.startsWith("/api/") && (/^\/api\/activities\//.test(p) || p.endsWith("/hotels") || p.endsWith("/flights") || p.endsWith("/budget-summary")))).toBe(false);
 });
 test("private, hidden, missing and malformed public IDs never show retained content", async ({ page }) => {
   const ids = await setup(page); for (const id of [ids.privateId, ids.hiddenId, "507f1f77bcf86cd799439099"]) { await page.goto(`/itineraries/${id}`); await expect(page.getByRole("heading", { name: "Public itinerary unavailable", exact: true })).toBeVisible(); await expect(page.getByRole("article")).toHaveCount(0); }
