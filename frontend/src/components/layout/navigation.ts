@@ -15,7 +15,7 @@ export const adminNavigation: readonly NavigationItem[] = [
   { label: "Providers", href: "/admin/providers", available: true },
   { label: "Bookings", href: "/admin/bookings", available: true },
   { label: "Reports", href: "/admin/reports", available: false },
-  { label: "Audit history", href: "/admin/audit", available: false },
+  { label: "Audit history", href: "/admin/audit", available: true },
 ];
 export const airlineNavigation: readonly NavigationItem[] = [
   { label: "Overview", href: "/moderator/airline", available: true },

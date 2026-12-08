@@ -148,7 +148,15 @@ main { min-height: calc(100dvh - 195px); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 1000px) {
   .container { width: calc(100% - 56px); }
-  .header-inner { gap: 2rem; }
+  .header-inner {
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 15px;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+  }
   .hero { gap: 4%; padding-top: 55px; }
   .journey-art { min-height: 400px; }
   .journey-note { right: 22px; width: 200px; }
@@ -555,4 +563,13 @@ main { min-height: calc(100dvh - 195px); }
   .checkout-page { padding-block: 30px; }
   .checkout-facts > div { gap: 10px; }
   .checkout-facts dt { flex-shrink: 1; min-width: 70px; }
+}
+
+/* Keep the notification preview within narrow screens, independently of header wrapping. */
+.notification-disclosure { position: relative; }
+.notification-preview { position: absolute; inset-inline-end: 0; top: calc(100% + .5rem); }
+@media (max-width: 700px) {
+  .site-header { position: relative; }
+  .notification-disclosure { position: static; }
+  .notification-preview { inset-inline-end: 18px; top: 100%; }
 }
