@@ -8,6 +8,7 @@ import { parsePhoneNumber } from "libphonenumber-js/max";
 import { handleAdmin } from "./admin-fixture.mjs";
 import { handleItineraries } from "./itineraries-fixture.mjs";
 import { handleCheckout } from "./checkout-fixture.mjs";
+import { handleMk, handleMkReferences } from "./mk-fixture.mjs";
 
 const sessions = new Map();
 const accounts = new Map();
@@ -41,9 +42,11 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 createServer(async (request, response) => {
   const path = new URL(request.url, "http://fixture.invalid").pathname;
   const { cookies, session } = findSession(request);
+  if (await handleMk(request, response, { session, cookies })) return; // MK paths only; unknown bookings fall through
   if (await handleCheckout(request, response, session, cookies)) return;
   if (await handleAdmin(request, response, { session, cookies, accounts, hash, revoke, passwordValid, bodyOf })) return;
   if (await handleItineraries(request, response, { session, cookies, bodyOf })) return;
+  if (handleMkReferences(request, response)) return;
   if (path === "/api/health/live") return json(response, 200, { status: "ok" });
   if (path === "/api/currencies") return json(response, 200, { data: codes.map((code) => ({ code })), meta: { page: 1, limit: 10, total: codes.length, totalPages: 1 } });
   if (path === "/api/auth/register" && request.method === "POST") {

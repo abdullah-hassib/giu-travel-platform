@@ -127,7 +127,7 @@ function CommentForm({ postId, onPosted }: { postId: string; onPosted: () => voi
     catch (failure) { setError(errorMessage(failure)); }
     finally { setPending(false); }
   }
-  return <form className="form-stack" onSubmit={submit} noValidate aria-label="Add a comment">
+  return <form className="form-stack" onSubmit={submit} noValidate aria-label="New comment">
     <div className="field"><label htmlFor={id}>Add a comment</label>
       <textarea id={id} className={styles.textarea} value={body} maxLength={500} onChange={(event) => setBody(event.target.value)} aria-invalid={!!error} />
       <small className={styles.counter}>{body.trim().length} / 500</small>
