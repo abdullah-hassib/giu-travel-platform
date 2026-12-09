@@ -142,6 +142,21 @@ export class PostsService implements ModeratedContent {
     return toPage(rows.map(ownPostView), page, total);
   }
 
+  /** BLG-04: the author reads one own post, whatever its status, to edit it. */
+  async mineOne(user: PublicUser, postId: string) {
+    return ownPostView(await this.findOwn(user, postId));
+  }
+
+  /** BLG-06: lets the page show Like or Unlike without trying it first. */
+  async likeStatus(user: PublicUser, postId: string) {
+    await this.assertPublished(postId);
+    const [liked, post] = await Promise.all([
+      this.likes.exists({ postId, userId: user.id }),
+      this.posts.findById(postId).select('likeCount').lean(),
+    ]);
+    return { liked: Boolean(liked), likeCount: post?.likeCount ?? 0 };
+  }
+
   /** BLG-12: public author page with published posts and public itineraries. */
   async author(authorId: string, query: AuthorQueryDto) {
     const author = await this.users

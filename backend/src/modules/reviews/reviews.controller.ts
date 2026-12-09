@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -61,6 +62,18 @@ export class ReviewsController {
     @Body() dto: CreateReviewDto,
   ) {
     return this.reviews.create(user, params.id, dto);
+  }
+
+  @Get('hotel-bookings/:id/review')
+  @Authenticated('traveler')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary:
+      'HTL-23: my review of this reservation as { review }, null when not reviewed yet',
+  })
+  @ApiNotFoundResponse({ description: 'Booking not found or not yours' })
+  findForBooking(@CurrentUser() user: PublicUser, @Param() params: IdParamDto) {
+    return this.reviews.findForBooking(user, params.id);
   }
 
   @Patch('reviews/:id')

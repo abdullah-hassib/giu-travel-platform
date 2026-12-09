@@ -128,6 +128,25 @@ export class ReviewsService implements ModeratedContent {
     });
   }
 
+  /**
+   * HTL-23: the owner's review of one reservation, or null, so the booking page can
+   * offer "write", or "edit/delete", without guessing. Hidden reviews stay visible to
+   * their author (GEN-10), flagged as hidden.
+   */
+  async findForBooking(user: PublicUser, bookingId: string) {
+    const booking = await this.bookings.exists({
+      _id: bookingId,
+      userId: user.id,
+    });
+    if (!booking) throw new NotFoundException('Booking not found');
+    const review = await this.reviews.findOne({ bookingId }).lean();
+    return {
+      review: review
+        ? { ...reviewView(review, user.fullName), hidden: review.hidden }
+        : null,
+    };
+  }
+
   /** HTL-26: reply once to a visible review of the moderator's active hotel. */
   async reply(user: PublicUser, reviewId: string, dto: CreateReviewReplyDto) {
     const assignment = await this.assignments.getForModerator(user.id);
