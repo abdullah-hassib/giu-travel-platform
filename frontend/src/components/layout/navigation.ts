@@ -7,6 +7,7 @@ export const travelerNavigation: readonly NavigationItem[] = [
   { label: "My hotel stays", href: "/my/hotel-bookings", available: true },
   { label: "My bookings", href: "/my/bookings", available: false },
   { label: "My itineraries", href: "/my/itineraries", available: true },
+  { label: "My journal posts", href: "/blog/manage", available: true },
   { label: "My account", href: "/account", available: true },
 ];
 export const adminNavigation: readonly NavigationItem[] = [
