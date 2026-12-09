@@ -26,8 +26,8 @@ export const airlineNavigation: readonly NavigationItem[] = [
 ];
 export const hotelNavigation: readonly NavigationItem[] = [
   { label: "Overview", href: "/moderator/hotel", available: true },
-  { label: "Hotel profile", href: "/moderator/hotel/profile", available: false },
-  { label: "Rooms", href: "/moderator/hotel/rooms", available: false },
-  { label: "Reservations", href: "/moderator/hotel/bookings", available: false },
-  { label: "Reviews", href: "/moderator/hotel/reviews", available: false },
+  { label: "Hotel profile", href: "/moderator/hotel/profile", available: true },
+  { label: "Rooms & calendar", href: "/moderator/hotel/rooms", available: true },
+  { label: "Reservations", href: "/moderator/hotel/reservations", available: true },
+  { label: "Reviews", href: "/moderator/hotel/reviews", available: true },
 ];
