@@ -15,6 +15,7 @@ export interface ReferenceFilters {
 export interface Country {
   code: string;
   name: string;
+  currency: string;
 }
 
 export interface City {
@@ -23,9 +24,8 @@ export interface City {
   country_code: string;
 }
 
-export interface Airport {
+export interface Airport extends City {
   iata_code: string;
-  name: string;
   time_zone: string;
 }
 

@@ -153,6 +153,8 @@ function commentView(comment: StoredComment, authorName: string) {
     id: comment._id.toString(),
     postId: comment.postId.toString(),
     body: comment.body,
+    // Public account id (like a post's author.id): lets the page show edit/delete to the author only.
+    authorId: comment.authorId.toString(),
     authorName,
     createdAt: comment.createdAt,
     updatedAt: comment.updatedAt,

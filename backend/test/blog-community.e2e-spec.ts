@@ -379,6 +379,49 @@ describe('Blog, community reports and moderation (real HTTP and MongoDB)', () =>
       ).toEqual({ liked: false, likeCount: 1 });
       await reader.delete(`/api/posts/${postId}/like`).expect(404);
     });
+
+    it('tells the frontend who wrote a comment and whether I like a post (M2 UI)', async () => {
+      const readerId = (await reader.get('/api/auth/me').expect(200)).body
+        .id as string;
+      await reader
+        .post(`/api/posts/${postId}/comments`)
+        .send({ body: 'Mine' })
+        .expect(201);
+      const comments = await guest()
+        .get(`/api/posts/${postId}/comments`)
+        .expect(200);
+      expect(comments.body.data[0].authorId).toBe(readerId);
+
+      await guest().get(`/api/posts/${postId}/like`).expect(401);
+      expect(
+        (await reader.get(`/api/posts/${postId}/like`).expect(200)).body,
+      ).toEqual({ liked: false, likeCount: 0 });
+      await reader.post(`/api/posts/${postId}/like`).expect(201);
+      expect(
+        (await reader.get(`/api/posts/${postId}/like`).expect(200)).body,
+      ).toEqual({ liked: true, likeCount: 1 });
+      expect(
+        (await author.get(`/api/posts/${postId}/like`).expect(200)).body,
+      ).toEqual({ liked: false, likeCount: 1 });
+    });
+
+    it('lets only the author open their own draft for editing (BLG-04)', async () => {
+      const draft = await author
+        .post('/api/posts')
+        .send({ title: 'Secret draft', body: 'Not yet' })
+        .expect(201);
+      const own = await author
+        .get(`/api/posts/mine/${draft.body.id}`)
+        .expect(200);
+      expect(own.body).toMatchObject({
+        id: draft.body.id,
+        title: 'Secret draft',
+        status: 'draft',
+      });
+      await reader.get(`/api/posts/mine/${draft.body.id}`).expect(403);
+      await guest().get(`/api/posts/mine/${draft.body.id}`).expect(401);
+      await author.get('/api/posts/mine/507f1f77bcf86cd799439099').expect(404);
+    });
   });
 
   describe('author pages and deactivated accounts (BLG-12, ACC-12)', () => {

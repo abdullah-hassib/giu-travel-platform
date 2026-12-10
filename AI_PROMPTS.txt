@@ -449,3 +449,13 @@ Prompt / request (chronological paraphrase): Review Omar's submitted contributio
 How AI output was used: Reviewed notification ownership and pagination DTOs, admin-only committed action history contract, cookie/session transport, and fixture tests. Retained Omar's original contribution and added targeted integration corrections: validated links to the already-merged flight booking route, reset audit filters, recover the last unread page, constrain the mobile notification preview, refresh unread count safely, and key private inbox state by the authenticated identity. Extended contract and browser regression coverage for route links, mobile layout, filters, pagination, role denial and cross-tab identity changes. No hotel route was invented and no backend behavior was changed.
 Verification and limits: Existing develop backend CI passed. Frontend verification uses synthetic HTTP fixtures, not real Atlas, Stripe or live event delivery; final team acceptance remains pending. No private .env or credentials were used, and no shared database writes were performed.
 ================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib (integration assistance for Kuwaity)
+Tool: ChatGPT
+Related requirements / scope: M2 PR #66, GEN-12, FLT-02; shared selectors in HTL-01/11, ITN-01/05/10/18, ACC-09
+Prompt / request: Finish Kuwaity's incomplete reference frontend, test and merge if suitable.
+How AI output was used: Preserved Kuwaity's initial typed API adapter and integrated latest develop, corrected country and airport response fields, validated public response and pagination contracts and supported filters, centralized the existing official-data lookups, moved shared reference/currency controls into a common module, and added searchable official IATA/time-zone options for flight search and moderator scheduling. Connected existing hotel, traveler, itinerary and profile consumers to the shared controls. Added focused contract/browser tests and usage documentation. No backend business rules or official CSV data were changed.
+Verification and limits: Local frontend lint/typecheck/build and controlled browser/contract regression tests; real NestJS reference/profile integration tests use a disposable MongoDB replica set, not shared Atlas. The controlled browser fixture does not establish real Stripe or production service behavior. No private credentials or real user records were used. Kuwaity's original commit remains in history; the completion/integration is AI-assisted.
+================================================

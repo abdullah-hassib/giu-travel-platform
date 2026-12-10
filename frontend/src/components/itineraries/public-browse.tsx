@@ -10,7 +10,7 @@ import { Button } from "../ui/button";
 import { FormField } from "../ui/form-field";
 import { Alert, PageState } from "../ui/status";
 import { Pagination } from "../ui/pagination";
-import { ReferenceSelect } from "./reference-select";
+import { CountrySelect, CitySelect } from "@/components/reference/reference-select";
 
 export function PublicBrowse() {
   const [filters, setFilters] = useState<Record<string, string>>({}), [page, setPage] = useState(1), [country, setCountry] = useState(""), [city, setCity] = useState("");
@@ -27,8 +27,8 @@ export function PublicBrowse() {
   return <div className="container itinerary-public itinerary-page"><header><p className="eyebrow">Journeys worth sharing</p><h1>Explore itineraries</h1><p className="lead">Discover public day-by-day plans and make a private copy of your own.</p></header>
     <form className="admin-filters itinerary-panel" aria-label="Public itinerary filters" onSubmit={search} noValidate>
       <FormField label="Title, country or city" name="search" type="search" />
-      <ReferenceSelect kind="countries" label="Country" value={country} onOptions={setCountries} onChange={(v) => { setCountry(v[0] ?? ""); setCity(""); setCities([]); }} />
-      <ReferenceSelect kind="cities" label="City" countryCodes={country ? [country] : undefined} value={city} onOptions={setCities} onChange={(v) => setCity(v[0] ?? "")} />
+      <CountrySelect label="Country" value={country} onOptions={setCountries} onChange={(v) => { setCountry(v); setCity(""); setCities([]); }} />
+      <CitySelect label="City" countryCodes={country ? [country] : undefined} value={city} onOptions={setCities} onChange={setCity} />
       <FormField label="Minimum days" name="minDays" inputMode="numeric" /><FormField label="Maximum days" name="maxDays" inputMode="numeric" />
       <Button type="submit">Search itineraries</Button><Button type="button" variant="quiet" onClick={(event) => { event.currentTarget.form?.reset(); setCountry(""); setCity(""); setFilters({}); setPage(1); setError(""); }}>Clear filters</Button>
     </form>{error && <Alert tone="error">{error}</Alert>}

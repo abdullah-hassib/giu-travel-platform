@@ -70,7 +70,8 @@ test("notification links only use supported internal booking and refund routes",
   expect(
     notificationHref({ ...notification, resourceType: "flight-booking" }),
   ).toBe(`/my/flight-bookings/${id}`);
-  expect(notificationHref({ ...notification, resourceType: "hotel-booking" })).toBeNull();
+  expect(notificationHref({ ...notification, resourceType: "hotel-booking" })).toBe(`/my/hotel-bookings/${id}`);
+  expect(notificationHref({ ...notification, resourceType: "hotel-booking", resourceId: "not-an-id" })).toBeNull();
   expect(
     notificationHref({ ...notification, resourceId: "not-an-id" }),
   ).toBeNull();

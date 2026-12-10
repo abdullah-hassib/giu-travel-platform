@@ -5,7 +5,7 @@ import { loadCurrencyCodes } from "@/lib/accounts/currencies";
 import { errorMessage } from "@/lib/api/errors";
 import { Button } from "../ui/button";
 
-// H2 fallback/swap point: replace only this adapter when Kuwaity's shared selector lands.
+// Shared official currency selector for profiles and itinerary amounts.
 export function CurrencySelect({ value, onChange, onOptions, disabled, error, context = "profile" }:
   { value: string; onChange: (code: string) => void; onOptions: (codes: string[]) => void; disabled?: boolean; error?: string; context?: "profile" | "amount" }) {
   const id = useId();

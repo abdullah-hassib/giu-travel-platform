@@ -6,8 +6,10 @@ import { FormField } from "@/components/ui/form-field";
 import { Alert, Skeleton } from "@/components/ui/status";
 import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
+import type { Airport } from "@/lib/reference/types";
+import { AirportSelect } from "@/components/reference/airport-select";
 import { loadAirports } from "../../../flights/flight-airports";
-import { cabinCategories, type Airport } from "../../../flights/flight-contracts";
+import { cabinCategories } from "../../../flights/flight-contracts";
 import styles from "../../../flights/flights.module.css";
 import type { AssignedFlight } from "../airline-contracts";
 import { CabinFields, cabinErrors, readCabin } from "./cabin-fields";
@@ -95,26 +97,8 @@ function ScheduleForm({ airports, flight, onClose, onSave }: EditorProps & { air
       {!flight && <FormField label="Flight number" name="flightNumber" required maxLength={10}
         pattern={"[A-Za-z0-9\\-]+"} hint="Letters, numbers, or hyphens" />}
       <div className={styles.grid}>
-        <div className="field">
-          <label htmlFor="schedule-origin">Departure airport</label>
-          <select id="schedule-origin" value={departureCode} required onChange={(event) => setDepartureCode(event.target.value)}>
-            <option value="">Choose an airport</option>
-            {airports.map((airport) => <option key={airport.iata_code} value={airport.iata_code}>
-              {airport.iata_code} · {airport.name}
-            </option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="schedule-destination">Arrival airport</label>
-          <select id="schedule-destination" value={arrivalCode} required onChange={(event) => setArrivalCode(event.target.value)}
-            aria-invalid={!!errors.arrivalCode} aria-describedby={errors.arrivalCode ? "schedule-airport-error" : undefined}>
-            <option value="">Choose an airport</option>
-            {airports.map((airport) => <option key={airport.iata_code} value={airport.iata_code}>
-              {airport.iata_code} · {airport.name}
-            </option>)}
-          </select>
-          {errors.arrivalCode && <small id="schedule-airport-error" className="field-error">{errors.arrivalCode}</small>}
-        </div>
+        <AirportSelect airports={airports} label="Departure airport" name="schedule-origin" required value={departureCode} onChange={setDepartureCode} />
+        <AirportSelect airports={airports} label="Arrival airport" name="schedule-destination" required value={arrivalCode} onChange={setArrivalCode} error={errors.arrivalCode} />
         <FormField label="Local departure time" type="datetime-local" required value={departureLocalDateTime}
           hint={departure?.time_zone ?? "Choose a departure airport for the time zone."}
           onChange={(event) => setDepartureOverride(event.target.value)} />

@@ -10,7 +10,7 @@ import { Button, LinkButton } from "../ui/button";
 import { FormField } from "../ui/form-field";
 import { Alert, PageState } from "../ui/status";
 import { ConfirmDialog } from "../ui/confirm-dialog";
-import { CurrencySelect } from "./currency-select";
+import { CurrencySelect } from "@/components/reference/currency-select";
 
 export function AccountProfile() {
   const { user } = useAuth();

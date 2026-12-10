@@ -11,5 +11,9 @@ export function notificationHref(notification: Notification): string | null {
     return `/my/flight-bookings/${notification.resourceId.toLowerCase()}`;
   }
 
+  if (notification.resourceType === "hotel-booking" && isObjectId) {
+    return `/my/hotel-bookings/${notification.resourceId.toLowerCase()}`;
+  }
+
   return null;
 }

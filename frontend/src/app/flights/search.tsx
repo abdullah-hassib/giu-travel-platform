@@ -8,7 +8,9 @@ import { Pagination } from "@/components/ui/pagination";
 import { Alert, PageState, Skeleton } from "@/components/ui/status";
 import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
-import { bookingUrl, cabinCategories, type Airport, type FlightResults, type FlightSelection } from "./flight-contracts";
+import { bookingUrl, cabinCategories, type FlightResults, type FlightSelection } from "./flight-contracts";
+import type { Airport } from "@/lib/reference/types";
+import { AirportSelect } from "@/components/reference/airport-select";
 import { loadAirports } from "./flight-airports";
 import { FlightSummary } from "./flight-summary";
 import styles from "./flights.module.css";
@@ -20,6 +22,8 @@ function SearchForm({ query, airports, onSearch }: {
 }) {
   const saved = new URLSearchParams(query);
   const [roundTrip, setRoundTrip] = useState(saved.has("returnDate"));
+  const [origin, setOrigin] = useState(saved.get("departureAirportCode") ?? "");
+  const [destination, setDestination] = useState(saved.get("arrivalAirportCode") ?? "");
   const [validation, setValidation] = useState<Record<string, string>>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -73,17 +77,8 @@ function SearchForm({ query, airports, onSearch }: {
           <option value="round">Round-trip</option>
         </select>
       </label>
-      {(["origin", "destination"] as const).map((name) => <div className="field" key={name}>
-        <label htmlFor={name}>{name === "origin" ? "From" : "To"}</label>
-        <select id={name} name={name} required defaultValue={saved.get(name === "origin" ? "departureAirportCode" : "arrivalAirportCode") ?? ""}
-          aria-invalid={!!validation[name]} aria-describedby={validation[name] ? `${name}-error` : undefined}>
-          <option value="">Choose an airport</option>
-          {airports.map((airport) => <option value={airport.iata_code} key={airport.iata_code}>
-            {airport.iata_code} · {airport.name} ({airport.time_zone})
-          </option>)}
-        </select>
-        {validation[name] && <small id={`${name}-error`} className="field-error">{validation[name]}</small>}
-      </div>)}
+      <AirportSelect airports={airports} label="From" name="origin" required value={origin} onChange={setOrigin} error={validation.origin} />
+      <AirportSelect airports={airports} label="To" name="destination" required value={destination} onChange={setDestination} error={validation.destination} />
       <FormField name="departureDate" label="Departure date" type="date" required defaultValue={saved.get("departureDate") ?? ""} />
       {roundTrip && <FormField name="returnDate" label="Return date" type="date" required
         defaultValue={saved.get("returnDate") ?? ""} error={validation.returnDate} />}

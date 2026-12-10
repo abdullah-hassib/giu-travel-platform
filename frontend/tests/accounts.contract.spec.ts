@@ -26,12 +26,13 @@ test("credential-check 401 can bypass refresh without ending an existing identit
 });
 test("currency fallback follows API pagination and never fabricates options", async () => {
   const original = globalThis.fetch; const calls: string[] = [];
+  const codes = ["EUR", "USD", "JPY", "GBP", "AUD", "CAD", "NZD", "CHF", "SEK", "NOK", "EGP"];
   try {
-    globalThis.fetch = async (input) => { calls.push(String(input)); const page = calls.length; return new Response(JSON.stringify({ data: [{ code: page === 1 ? "EUR" : "EGP" }], meta: { page, limit: 10, total: 11, totalPages: 2 } })); };
-    expect(await loadCurrencyCodes()).toEqual(["EUR", "EGP"]);
+    globalThis.fetch = async (input) => { calls.push(String(input)); const page = calls.length; return new Response(JSON.stringify({ data: codes.slice((page - 1) * 10, page * 10).map(code => ({ code })), meta: { page, limit: 10, total: 11, totalPages: 2 } })); };
+    expect(await loadCurrencyCodes()).toEqual(codes);
     expect(calls).toEqual(["/api/currencies?page=1", "/api/currencies?page=2"]);
     globalThis.fetch = async () => new Response('{"data":[{"code":"not-a-code"}],"meta":{"page":1,"limit":10,"total":1,"totalPages":1}}');
-    await expect(loadCurrencyCodes()).rejects.toThrow("currency list could not be read");
+    await expect(loadCurrencyCodes()).rejects.toThrow("Official reference data could not be read");
   } finally { globalThis.fetch = original; }
 });
 test("account request/validation assumptions remain anchored to backend DTOs and Swagger", () => {

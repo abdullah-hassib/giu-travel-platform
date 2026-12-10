@@ -288,6 +288,24 @@ describe('Hotels, rooms, bookings and reviews (real HTTP and MongoDB)', () => {
         .expect(400);
     });
 
+    it('tells a hotel moderator which hotel is theirs, even when deactivated', async () => {
+      expect(
+        (await moderator.get('/api/hotels/assigned').expect(200)).body,
+      ).toMatchObject({ id: hotelId, name: 'Nile View', active: true });
+      expect(
+        (await otherModerator.get('/api/hotels/assigned').expect(200)).body.id,
+      ).toBe(otherHotelId);
+      await traveler.get('/api/hotels/assigned').expect(403);
+      await request(app.getHttpServer()).get('/api/hotels/assigned').expect(401);
+      await admin
+        .patch(`/api/hotels/${hotelId}/status`)
+        .send({ active: false })
+        .expect(200);
+      expect(
+        (await moderator.get('/api/hotels/assigned').expect(200)).body.active,
+      ).toBe(false);
+    });
+
     it('lets a moderator manage only their assigned hotel', async () => {
       await moderator
         .patch(`/api/hotels/${hotelId}`)
@@ -944,6 +962,34 @@ describe('Hotels, rooms, bookings and reviews (real HTTP and MongoDB)', () => {
         averageRating: null,
         ratingCount: 0,
         data: [],
+      });
+    });
+
+    it('returns the owner review of a reservation, or null (M2 booking page)', async () => {
+      expect(
+        (
+          await traveler
+            .get(`/api/hotel-bookings/${bookingId}/review`)
+            .expect(200)
+        ).body,
+      ).toEqual({ review: null });
+      await otherTraveler
+        .get(`/api/hotel-bookings/${bookingId}/review`)
+        .expect(404);
+      await completeStay();
+      const created = await traveler
+        .post(`/api/hotel-bookings/${bookingId}/review`)
+        .send({ rating: 5, comment: 'Quiet rooms' })
+        .expect(201);
+      const mine = await traveler
+        .get(`/api/hotel-bookings/${bookingId}/review`)
+        .expect(200);
+      expect(mine.body.review).toMatchObject({
+        id: created.body.id,
+        rating: 5,
+        comment: 'Quiet rooms',
+        hidden: false,
+        reply: null,
       });
     });
 
