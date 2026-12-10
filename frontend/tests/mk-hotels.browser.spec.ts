@@ -24,8 +24,8 @@ test("guest search keeps its state through detail and back, then books two rooms
   await page.getByLabel("City", { exact: true }).selectOption("cairo");
   await page.getByLabel("Check-in").fill(iso(10));
   await page.getByLabel("Check-out").fill(iso(13));
-  await page.getByLabel("Guests").fill("3");
-  await page.getByLabel("Rooms").fill("2");
+  await page.getByLabel(/^Guests/).fill("3");
+  await page.getByLabel(/^Rooms/).fill("2");
   const search = page.waitForRequest((r) => r.url().includes("/api/hotels/search?"));
   await page.getByRole("button", { name: "Search stays" }).click();
   expect(Object.fromEntries(new URL((await search).url()).searchParams)).toEqual({ countryCode: "EG", cityId: "cairo", checkIn: iso(10), checkOut: iso(13), guests: "3", rooms: "2", sortBy: "price" });
@@ -39,7 +39,7 @@ test("guest search keeps its state through detail and back, then books two rooms
   await expect(page.getByText("7 days or more before check-in: 100% refund")).toBeVisible();
   await page.getByRole("link", { name: "← Back to results" }).click();
   await expect(page.getByLabel("Check-in")).toHaveValue(iso(10));
-  await expect(page.getByLabel("Rooms")).toHaveValue("2");
+  await expect(page.getByLabel(/^Rooms/)).toHaveValue("2");
   await page.getByRole("link", { name: "Courtyard House", exact: true }).click();
 
   const rooms = page.getByRole("checkbox");
@@ -83,7 +83,7 @@ test("invalid dates never reach the API and an empty search explains itself", as
   expect(searches).toHaveLength(0);
   await page.getByLabel("Check-in").fill(iso(5));
   await page.getByLabel("Check-out").fill(iso(6));
-  await page.getByLabel("Guests").fill("9");
+  await page.getByLabel(/^Guests/).fill("9");
   await page.getByRole("button", { name: "Search stays" }).click();
   await expect(page.getByRole("heading", { name: "No stays match yet" })).toBeVisible();
 });

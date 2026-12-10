@@ -64,10 +64,12 @@ test("a traveler likes and unlikes from server counts, manages only their own co
   await expect(page.getByText("Write something first.")).toBeVisible();
   await page.getByLabel("Add a comment").fill("Great tips, thank you.");
   await page.getByRole("button", { name: "Post comment" }).click();
-  const mine = page.getByRole("listitem").filter({ hasText: "Great tips, thank you." });
-  await mine.getByRole("button", { name: "Edit" }).click();
-  await mine.getByLabel("Edit your comment").fill("Great tips, saved for March.");
-  await mine.getByRole("button", { name: "Save" }).click();
+  // Only the signed-in author's own comment offers Edit/Delete.
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(1);
+  await page.getByRole("listitem").filter({ hasText: "Great tips, thank you." }).getByRole("button", { name: "Edit", exact: true }).click();
+  const editing = page.getByRole("form", { name: "Edit comment" });
+  await editing.getByLabel("Edit your comment").fill("Great tips, saved for March.");
+  await editing.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Great tips, saved for March.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Comments (2)" })).toBeVisible();
 
@@ -83,7 +85,7 @@ test("a traveler likes and unlikes from server counts, manages only their own co
   await page.getByRole("dialog").getByRole("button", { name: "Send report" }).click();
   await expect(page.getByText("You have already reported this.")).toBeVisible();
 
-  await mine.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Great tips, saved for March." }).getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Great tips, saved for March.")).toHaveCount(0);
 });

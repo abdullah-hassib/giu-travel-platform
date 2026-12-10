@@ -60,10 +60,10 @@ export function ImageManager<T extends { images: Image[] }>({ images, basePath, 
       <input ref={input} id={inputId} type="file" accept="image/jpeg,image/png" disabled={pending || full} onChange={(event) => void upload(event.target.files?.[0])} />
       <small className="muted">{full ? "Remove an image to add another." : "JPG or PNG, up to 5 MB."}{pending ? " Working…" : ""}</small>
     </div>
-    {error && <Alert tone="error">{error}</Alert>}
+    {error && !removing && <Alert tone="error">{error}</Alert>}
     <ConfirmDialog open={!!removing} title="Remove this image?" confirmLabel="Remove image" pending={pending}
       onCancel={() => { setRemoving(undefined); setError(""); }} onConfirm={() => void remove()}>
-      <p>The image is deleted from the server.</p>{error && <Alert tone="error">{error}</Alert>}
+      <p>The image is deleted from the server.</p>{removing && error && <Alert tone="error">{error}</Alert>}
     </ConfirmDialog>
   </div>;
 }

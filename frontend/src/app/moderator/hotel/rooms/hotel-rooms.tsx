@@ -26,14 +26,18 @@ export function HotelRooms() {
 function Rooms({ hotel }: { hotel: Hotel }) {
   const [page, setPage] = useState(1);
   const rooms = useResource(`/hotels/${hotel.id}/rooms?page=${page}`, asRooms);
+  // Keep the cards on screen while a change reloads the list, so their success/error messages stay visible.
+  const [shown, setShown] = useState<typeof rooms.value>(null);
+  if (rooms.value && rooms.value !== shown) setShown(rooms.value);
+  const list = rooms.value ?? (rooms.error ? null : shown);
   return <section className={styles.panel} aria-labelledby="rooms-title">
     <h2 id="rooms-title">Rooms</h2>
     <NewRoom hotelId={hotel.id} onCreated={rooms.refresh} />
-    {rooms.loading && <Skeleton label="Loading rooms" />}
+    {rooms.loading && !list && <Skeleton label="Loading rooms" />}
     {rooms.error && <Alert tone="error">{rooms.error} <Button variant="quiet" onClick={rooms.refresh}>Try again</Button></Alert>}
-    {rooms.value?.data.length === 0 && <PageState title="No rooms yet" description="Add your first room above, then give it bookable dates." />}
-    {rooms.value?.data.map((room) => <RoomCard key={room.id} hotelId={hotel.id} room={room} onChanged={rooms.refresh} />)}
-    {rooms.value && <Pagination meta={rooms.value.meta} onPageChange={setPage} />}
+    {list?.data.length === 0 && <PageState title="No rooms yet" description="Add your first room above, then give it bookable dates." />}
+    {list?.data.map((room) => <RoomCard key={room.id} hotelId={hotel.id} room={room} onChanged={rooms.refresh} />)}
+    {list && <Pagination meta={list.meta} pending={rooms.loading} onPageChange={setPage} />}
   </section>;
 }
 
@@ -139,7 +143,7 @@ function RoomCard({ hotelId, room, onChanged }: { hotelId: string; room: Managed
       onAdd={(range) => setRanges("blocked", [...room.blocked, range], "Dates blocked.")}
       onRemove={(range) => setRanges("blocked", room.blocked.filter((item) => item !== range), "Block removed.")} />
 
-    {error && <Alert tone="error" title="Not changed">{error}</Alert>}
+    {error && !confirm && <Alert tone="error" title="Not changed">{error}</Alert>}
     {notice && <Alert tone="success">{notice}</Alert>}
     <ConfirmDialog open={!!confirm} title={confirm === "delete" ? `Delete room ${room.name}?` : `Deactivate room ${room.name}?`}
       confirmLabel={confirm === "delete" ? "Delete room" : "Deactivate"} pending={pending}
@@ -148,7 +152,7 @@ function RoomCard({ hotelId, room, onChanged }: { hotelId: string; room: Managed
         ? run(() => api.request(base, { method: "DELETE" }), "Room deleted.")
         : run(() => api.request(base, { method: "PATCH", json: { active: false } }), "Room deactivated. It no longer appears in search."))}>
       <p>{confirm === "delete" ? "Only rooms that were never reserved can be deleted. Otherwise, deactivate it." : "Rooms with upcoming reservations can’t be deactivated."}</p>
-      {error && <Alert tone="error">{error}</Alert>}
+      {confirm && error && <Alert tone="error">{error}</Alert>}
     </ConfirmDialog>
   </article>;
 }

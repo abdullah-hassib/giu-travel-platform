@@ -175,7 +175,7 @@ function CommentItem({ comment, mine, onChanged }: { comment: Comment; mine: boo
     </div>}
     {mine && <ConfirmDialog open={deleting} title="Delete your comment?" confirmLabel="Delete" pending={pending}
       onCancel={() => { setDeleting(false); setError(""); }} onConfirm={() => void remove()}>
-      <p>This can’t be undone.</p>{error && <Alert tone="error">{error}</Alert>}
+      <p>This can’t be undone.</p>{deleting && error && <Alert tone="error">{error}</Alert>}
     </ConfirmDialog>}
   </li>;
 }
