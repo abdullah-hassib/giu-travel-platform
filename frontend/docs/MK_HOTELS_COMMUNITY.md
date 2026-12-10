@@ -69,3 +69,17 @@ npx playwright test tests/mk.contract.spec.ts tests/mk-hotels.browser.spec.ts te
 5. An admin hides a reported post and the public page really loses it. A traveler cannot open the queue. A traveler can report someone else's public itinerary, but the owner gets no report button.
 
 Not covered by these tests: the real NestJS/Atlas backend, Stripe and webhook settlement (Hassib's checkout covers those), and real email. The real-backend demo is run with seeded accounts on the team backend built from this branch.
+
+### Real-backend check (10 Dec)
+
+The same journeys were run once more against this branch's real NestJS backend (`node dist/main.js`) on a throwaway local MongoDB replica set. Reference data and the admin came from the backend's own seed scripts; the hotel, moderator, travelers and posts were created through the real API. All 8 journeys passed:
+
+- Moderator adds two rooms, opens bookable dates and saves tiers. The server refuses a duplicate room name, and the form catches a duplicate tier.
+- Guest search → detail → back → sign in → a real two-room hold of $630.00 → checkout link. The booking page still says `Pending Payment`.
+- The moderator sees the reservation. The server refuses blocking the held nights ("Blocked dates overlap an existing reservation") and deleting the reserved room. Held nights show as "Hold" in the calendar until payment gives them a reference.
+- Travelers are denied `/moderator/hotel/*` and `/admin/reports`.
+- A draft is private (guests get 404). The real PNG upload, publish, author page and tag filter all work.
+- Like/unlike works from server counts. A reader edits their own comment, the author sees no Edit on it, and a second report gets the duplicate message.
+- The admin hides the reported post, and guests lose it.
+
+Still not checked against the real backend: payment confirmation (no Stripe keys locally, so nothing reached `Confirmed`), cancellation with a real refund, and writing a review, which needs a stay that has already ended. Those belong to the team demo with Hassib's checkout.
