@@ -26,11 +26,15 @@ test("external rewrite forwards both Set-Cookie headers with exact security scop
   ]));
   expect(await page.evaluate(() => document.cookie)).not.toContain("giu_");
   expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+  await expect(page.getByText("Administration overview", { exact: true })).toBeVisible();
   const documentRequest = page.waitForRequest((request) => request.isNavigationRequest() && new URL(request.url()).pathname === "/admin");
-  const identityRequest = page.waitForRequest((request) => request.url().endsWith("/api/auth/me"));
+  // Wait for a completed identity response, not a request interrupted by the reload.
+  const identityResponse = page.waitForResponse((response) => response.url().endsWith("/api/auth/me") && response.request().method() === "GET");
   await page.reload();
   expect((await (await documentRequest).allHeaders()).cookie ?? "").not.toContain("giu_");
-  const apiCookie = (await (await identityRequest).allHeaders()).cookie ?? "";
+  const identity = await identityResponse;
+  expect(identity.status()).toBe(200);
+  const apiCookie = (await identity.request().allHeaders()).cookie ?? "";
   expect(apiCookie.includes("giu_session=") && apiCookie.includes("giu_refresh=")).toBe(true);
   await expect(page.getByText("Administration overview", { exact: true })).toBeVisible();
 });
