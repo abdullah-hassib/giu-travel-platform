@@ -167,3 +167,21 @@ test("an admin hides reported content and the post really disappears; travelers 
   await page.goto(`/blog/${ids.postIds[1]}`);
   await expect(page.getByRole("heading", { name: "This story isn’t available" })).toBeVisible();
 });
+
+test("a traveler can report someone else's public itinerary, but not their own (GEN-09)", async ({ page }) => {
+  await login(page, "mk-itinerary-owner@example.test", "/my");
+  const { id } = await (await page.request.post("/api/__public/seed", { data: { count: 1 } })).json() as { id: string };
+  await page.goto(`/itineraries/${id}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report itinerary" })).toHaveCount(0); // the owner's own journey
+  await page.context().clearCookies();
+  await login(page, "mk-itinerary-reader@example.test", "/my");
+  await seed(page);
+  await page.goto(`/itineraries/${id}`);
+  await page.getByRole("button", { name: "Report itinerary" }).click();
+  await page.getByRole("dialog").getByLabel("Reason").fill("Fake prices");
+  const report = page.waitForRequest((r) => r.url().endsWith("/api/reports"));
+  await page.getByRole("dialog").getByRole("button", { name: "Send report" }).click();
+  expect((await report).postDataJSON()).toEqual({ targetType: "itinerary", targetId: id, reason: "Fake prices" });
+  await expect(page.getByText("Reported. An administrator will review it.")).toBeVisible();
+});

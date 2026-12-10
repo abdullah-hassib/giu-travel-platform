@@ -28,6 +28,7 @@ Verified with `npm run test:e2e -- test/hotels.e2e-spec.ts test/blog-community.e
 | `/blog`, `/blog/[id]`, `/authors/[id]` | everyone | BLG-02, BLG-05..09, BLG-12, GEN-09 |
 | `/blog/manage`, `/blog/editor/new`, `/blog/editor/[id]` | traveler | BLG-01, BLG-03, BLG-04, BLG-08, BLG-10, GEN-08 |
 | `/admin/reports` | admin (inside Hassib's admin layout) | GEN-09, GEN-10, GEN-03 |
+| Report button on `/itineraries/[id]` (Hassib's page, one line added) | traveler, not the itinerary's owner | GEN-09 |
 
 Navigation: Hotels and Journal in the main header; My hotel stays and My journal posts for travelers; the four hotel workspace entries; Reports for admins.
 
@@ -65,6 +66,6 @@ npx playwright test tests/mk.contract.spec.ts tests/mk-hotels.browser.spec.ts te
 2. A conflicting hold reports that nothing was held and how to retry. An invalid search never reaches the API.
 3. Moderator: add a room (duplicate name refused), block dates (reserved dates refused), delete refused for a reserved room, booked nights shown in the calendar, tiers edited (duplicate threshold refused), reservations listed, review reply shown publicly without the moderator's name. Travelers and unassigned moderators are denied.
 4. Blog: published posts only, no drafts; search and tag use the real query names; like/unlike from server counts; own-comment edit/delete only; report once, then duplicate feedback. Author flow: drafts stay private, a failed save keeps the text, image validation and upload, publish, delete.
-5. An admin hides a reported post and the public page really loses it. A traveler cannot open the queue.
+5. An admin hides a reported post and the public page really loses it. A traveler cannot open the queue. A traveler can report someone else's public itinerary, but the owner gets no report button.
 
 Not covered by these tests: the real NestJS/Atlas backend, Stripe and webhook settlement (Hassib's checkout covers those), and real email. The real-backend demo is run with seeded accounts on the team backend built from this branch.

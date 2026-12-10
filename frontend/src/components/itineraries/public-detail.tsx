@@ -14,6 +14,7 @@ import { Alert, PageState } from "../ui/status";
 import { ItineraryImage } from "./images";
 import { CityGroups, DayHeading } from "./presentation";
 import { NativeTotals } from "./summary";
+import { ReportButton } from "../community/report-button"; // MK, GEN-09
 
 export function PublicDetail({ id }: { id: string }) {
   const auth = useAuth(), router = useRouter();
@@ -55,7 +56,7 @@ export function PublicDetail({ id }: { id: string }) {
   const trip = resource.value;
   return <div className="container itinerary-public itinerary-page"><header><p className="eyebrow">A shared journey</p><h1>{trip.title}</h1><p className="lead">By {trip.author.name} · {trip.days.length} days · starts {trip.startDate}</p><p>Countries: {trip.countryCodes.join(", ")}</p>
     {trip.clonedFrom && <p className="muted">Originally copied from a journey by {trip.clonedFrom.authorName}.</p>}
-    <div className="actions"><Button onClick={() => void copy()} disabled={pending}>Copy share link</Button><Button variant="secondary" onClick={() => void clone()} disabled={pending || complete || uncertain || auth.status === "loading" || auth.status === "error" || (auth.status === "authenticated" && !eligible)}>{auth.status === "guest" ? "Sign in to clone" : "Clone privately"}</Button><Button variant="quiet" disabled={pending} onClick={resource.refresh}>Refresh public itinerary</Button><LinkButton href="/itineraries" variant="quiet">Explore itineraries</LinkButton></div>
+    <div className="actions"><Button onClick={() => void copy()} disabled={pending}>Copy share link</Button><Button variant="secondary" onClick={() => void clone()} disabled={pending || complete || uncertain || auth.status === "loading" || auth.status === "error" || (auth.status === "authenticated" && !eligible)}>{auth.status === "guest" ? "Sign in to clone" : "Clone privately"}</Button><Button variant="quiet" disabled={pending} onClick={resource.refresh}>Refresh public itinerary</Button><LinkButton href="/itineraries" variant="quiet">Explore itineraries</LinkButton>{!(auth.status === "authenticated" && auth.user.id === trip.author.id) && <ReportButton targetType="itinerary" targetId={trip.id} what="itinerary" />}</div>
     {copied && <Alert tone="success">Share link copied.</Alert>}{manualLink && <label className="field">Copy this public link<input readOnly value={manualLink} onFocus={(e) => e.target.select()} /></label>}
     {error && <Alert tone="error">{error}</Alert>}{uncertain && <Alert>The clone result was not confirmed. Check <LinkButton href="/my/itineraries" variant="quiet">My itineraries</LinkButton> before trying another copy.</Alert>}
     {auth.status === "authenticated" && !eligible && <Alert>{auth.user.mustChangePassword ? "Complete your required password change before cloning." : "Cloning requires a traveler account."}</Alert>}
