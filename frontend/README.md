@@ -2,6 +2,8 @@
 
 GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds accounts; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administration; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary editor, budgets and FX; read [ITINERARIES.md](docs/ITINERARIES.md). These are merged into develop. [H6 / issue #55](https://github.com/abdullah-hassib/giu-travel-platform/issues/55) adds public discovery/detail, sharing/cloning and private itinerary-derived hotel/flight search; read [PUBLIC_ITINERARIES.md](docs/PUBLIC_ITINERARIES.md). H3 / issue #52 adds shared Stripe checkout and owner payment/refund status; read [CHECKOUT.md](docs/CHECKOUT.md). This H3 branch integrates develop through H6 for PR #60 review; teammate feature branches remain separate. The NestJS backend is unchanged.
 
+MK (M2) adds hotels, hotel bookings and reviews, the hotel moderator workspace, the blog/community pages and the admin report queue; read [MK_HOTELS_COMMUNITY.md](docs/MK_HOTELS_COMMUNITY.md). That branch also adds five read endpoints to MK's backend modules, so run the backend from the same branch.
+
 ## Install and run
 
 Use Node 24, following the repository `.nvmrc`, and npm. From `frontend/`:
