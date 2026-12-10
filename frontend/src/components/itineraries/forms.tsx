@@ -5,11 +5,11 @@ import { errorMessage } from "@/lib/api/errors";
 import { calendarDate, CATEGORIES, CATEGORY_LABELS, type Activity, type Budget, type Cost, type Day, type Itinerary, type Transport } from "@/lib/itineraries/contracts";
 import { minorUnits, moneyInput } from "@/lib/itineraries/money";
 import type { Reference } from "@/lib/itineraries/references";
-import { CurrencySelect } from "../accounts/currency-select";
+import { CurrencySelect } from "@/components/reference/currency-select";
 import { Button } from "../ui/button";
 import { FormField } from "../ui/form-field";
 import { Alert } from "../ui/status";
-import { ReferenceSelect } from "./reference-select";
+import { ReferenceSelect, CitySelect, AttractionSelect } from "@/components/reference/reference-select";
 
 export interface FormProps { formId: string; pending: boolean; save: (body: Record<string, unknown>) => Promise<void> }
 function Frame({ id, error, submit, children }: { id: string; error: string; submit: (data: FormData) => Promise<void>; children: ReactNode }) {
@@ -39,7 +39,7 @@ export function DayForm({ formId, pending, save, countryCodes, value }: FormProp
     if (pending) return;
     if (!options.some((o) => o.id === city)) { setError("Select an official city in this itinerary’s countries."); return; }
     setError(""); try { await save({ cityId: city, notes: String(data.get("notes") ?? "") || null }); } catch (failure) { setError(errorMessage(failure)); }
-  }}><ReferenceSelect kind="cities" label="City" countryCodes={countryCodes} value={city} onChange={(values) => setCity(values[0] ?? "")} onOptions={setOptions} disabled={pending} />
+  }}><CitySelect label="City" countryCodes={countryCodes} value={city} onChange={setCity} onOptions={setOptions} disabled={pending} />
     <FormField label="Day notes" name="notes" defaultValue={value?.notes} disabled={pending} />
   </Frame>;
 }
@@ -58,7 +58,7 @@ export function ActivityForm({ formId, pending, save, cityId, value }: FormProps
       setError(""); await save({ name: name.trim(), description: String(data.get("description") ?? "") || null, time: time || null, cost: priced ? { amountMinor: minorUnits(String(data.get("amount") ?? ""), currency, codes), currency } : null });
     } catch (failure) { setError(errorMessage(failure)); }
   }}>
-    <ReferenceSelect kind="attractions" label="Official attraction (optional)" cityId={cityId} value={attraction} onOptions={setOptions} onChange={(values) => { const choice = values[0] ?? ""; setAttraction(choice); const selected = options.find((o) => o.id === choice); if (selected) setName(selected.name); }} disabled={pending} />
+    <AttractionSelect label="Official attraction (optional)" cityId={cityId} value={attraction} onOptions={setOptions} onChange={(choice) => { setAttraction(choice); const selected = options.find((o) => o.id === choice); if (selected) setName(selected.name); }} disabled={pending} />
     <small className="muted">Selecting an attraction fills the editable name. You can also plan your own activity.</small>
     <FormField label="Activity name" name="name" value={name} onChange={(event) => setName(event.target.value)} required disabled={pending} />
     <FormField label="Description" name="description" defaultValue={value?.description} disabled={pending} />
@@ -85,8 +85,8 @@ export function TransportForm({ formId, pending, save, value, days, dayId }: For
       setError(""); await save({ dayId: selectedDay, fromCityId: from, toCityId: to, mode, amountMinor: minorUnits(String(data.get("amount") ?? ""), currency, codes), currency });
     } catch (failure) { setError(errorMessage(failure)); }
   }}><div className="field"><label htmlFor={`${formId}-day`}>Assigned day</label><select id={`${formId}-day`} name="dayId" defaultValue={value?.dayId ?? dayId} disabled={pending}>{days.map((d) => <option key={d.id} value={d.id}>Day {d.dayNumber} — {d.date}, {d.cityName}</option>)}</select></div>
-    <ReferenceSelect kind="cities" label="From city" value={from} onChange={(v) => setFrom(v[0] ?? "")} onOptions={setFromOptions} disabled={pending} />
-    <ReferenceSelect kind="cities" label="To city" value={to} onChange={(v) => setTo(v[0] ?? "")} onOptions={setToOptions} disabled={pending} />
+    <CitySelect label="From city" value={from} onChange={setFrom} onOptions={setFromOptions} disabled={pending} />
+    <CitySelect label="To city" value={to} onChange={setTo} onOptions={setToOptions} disabled={pending} />
     <FormField label="Transport mode" name="mode" defaultValue={value?.mode} disabled={pending} hint="For example train or bus; no mode is preselected." />
     <MoneyFields value={value} pending={pending} currency={currency} setCurrency={setCurrency} setOptions={setCodes} />
   </Frame>;

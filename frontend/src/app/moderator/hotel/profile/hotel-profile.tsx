@@ -4,7 +4,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Alert } from "@/components/ui/status";
-import { ReferenceSelect } from "@/components/itineraries/reference-select";
+import { CountrySelect, CitySelect } from "@/components/reference/reference-select";
 import { ImageManager } from "@/components/community/image-manager";
 import { AssignedHotel, ModeratorHeading } from "@/components/hotels/assigned-hotel";
 import { api } from "@/lib/api/client";
@@ -74,8 +74,8 @@ function ProfileForm({ hotel, onSaved, onStale }: { hotel: Hotel; onSaved: (hote
       {errors.description && <small className="field-error">{errors.description}</small>}</div>
     <FormField name="address" label="Street address" required maxLength={300} defaultValue={hotel.address} error={errors.address} />
     <div className={styles.inline}>
-      <ReferenceSelect kind="countries" label="Country" value={countryCode} onOptions={ignore} onChange={([code]) => { setCountryCode(code ?? ""); setCityId(""); }} />
-      {countryCode && <ReferenceSelect kind="cities" label="City" countryCodes={[countryCode]} value={cityId} onOptions={ignore} onChange={([id]) => setCityId(id ?? "")} />}
+      <CountrySelect label="Country" value={countryCode} onOptions={ignore} onChange={(code) => { setCountryCode(code ?? ""); setCityId(""); }} />
+      {countryCode && <CitySelect label="City" countryCodes={[countryCode]} value={cityId} onOptions={ignore} onChange={(id) => setCityId(id ?? "")} />}
     </div>
     {errors.place && <small className="field-error" role="alert">{errors.place}</small>}
     <div className="field"><label htmlFor="starRating">Star class</label>

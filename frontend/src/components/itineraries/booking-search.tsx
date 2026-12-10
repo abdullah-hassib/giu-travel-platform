@@ -11,7 +11,7 @@ import { LinkButton, Button } from "../ui/button";
 import { FormField } from "../ui/form-field";
 import { Pagination } from "../ui/pagination";
 import { Alert, PageState } from "../ui/status";
-import { ReferenceSelect } from "./reference-select";
+import { AirportReferenceSelect } from "@/components/reference/reference-select";
 
 function PriceFields() { return <><FormField label="Minimum price (USD)" name="minPrice" inputMode="decimal" /><FormField label="Maximum price (USD)" name="maxPrice" inputMode="decimal" /></>; }
 export function ItineraryBookingSearch({ itinerary, onHotelSelect, onFlightSelect }: { itinerary: Itinerary; onHotelSelect?: (c: HotelHandoff) => void; onFlightSelect?: (c: FlightHandoff) => void }) {
@@ -41,7 +41,7 @@ function FlightSearch({ itinerary, onSelect }: { itinerary: Itinerary; onSelect?
   const resource = useResource(query ? searchPath(itinerary.id, "flights", query) : null, parse);
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); try { const data = new FormData(event.currentTarget); data.set("originAirportCode", origin); setQuery(flightQuery(data, airports.map((a) => a.id))); setError(""); resource.refresh(); } catch (failure) { setError(errorMessage(failure)); } }
   return <section className="itinerary-search"><form className="admin-filters" aria-label="Itinerary flight search" onSubmit={submit} noValidate>
-    <ReferenceSelect kind="airports" label="Origin airport" value={origin} onOptions={setAirports} onChange={(v) => setOrigin(v[0] ?? "")} />
+    <AirportReferenceSelect label="Origin airport" value={origin} onOptions={setAirports} onChange={setOrigin} />
     <FormField label="Total passengers (including infants)" name="passengers" inputMode="numeric" defaultValue="1" /><FormField label="Children" name="children" inputMode="numeric" defaultValue="0" /><FormField label="Infants" name="infants" inputMode="numeric" defaultValue="0" />
     <div className="field"><label htmlFor="flight-cabin">Cabin</label><select id="flight-cabin" name="cabinCategory"><option value="">Any available cabin</option>{CABINS.map((c) => <option key={c}>{c}</option>)}</select></div>
     <label className="itinerary-check"><input type="checkbox" name="roundTrip" />Round trip</label><FormField label="Departure date override (optional)" name="departureDate" type="date" /><FormField label="Return date override (optional)" name="returnDate" type="date" /><PriceFields />

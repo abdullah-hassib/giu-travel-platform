@@ -46,8 +46,9 @@ test("private binary reads retain one 401 refresh, no-store cookies and safe 403
 });
 test("reference adapters follow all ten-row pages, exact country/city filters and real identifier fields", async () => {
   const original = globalThis.fetch, seen: string[] = [];
-  globalThis.fetch = async (input) => { const url = new URL(String(input), "https://controlled.invalid"); seen.push(url.search); const page = Number(url.searchParams.get("page")); return new Response(JSON.stringify({ data: page === 1 ? [{ city_id: "cairo", name: "Cairo", country_code: "EG" }] : [{ city_id: "another", name: "Synthetic second page", country_code: "EG" }], meta: { page, limit: 10, total: 11, totalPages: 2 } })); };
-  try { expect((await references("cities", { countryCode: "EG" })).map((r) => r.id)).toEqual(["cairo", "another"]); expect(seen).toEqual(["?page=1&countryCode=EG", "?page=2&countryCode=EG"]); }
+  const ids = ["cairo", ...Array.from({ length: 9 }, (_, i) => `synthetic_${i}`), "another"];
+  globalThis.fetch = async (input) => { const url = new URL(String(input), "https://controlled.invalid"); seen.push(url.search); const page = Number(url.searchParams.get("page")); return new Response(JSON.stringify({ data: ids.slice((page - 1) * 10, page * 10).map(city_id => ({ city_id, name: city_id, country_code: "EG" })), meta: { page, limit: 10, total: 11, totalPages: 2 } })); };
+  try { expect((await references("cities", { countryCode: "EG" })).map((r) => r.id)).toEqual(ids); expect(seen).toEqual(["?page=1&countryCode=EG", "?page=2&countryCode=EG"]); }
   finally { globalThis.fetch = original; }
 });
 test("image preflight checks actual signature, nonempty bytes and the five-megabyte boundary", async () => {

@@ -7,7 +7,7 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Pagination } from "@/components/ui/pagination";
 import { Alert, PageState, Skeleton } from "@/components/ui/status";
-import { ReferenceSelect } from "@/components/itineraries/reference-select";
+import { CountrySelect, CitySelect } from "@/components/reference/reference-select";
 import { HotelPhoto, RatingLine, Stars } from "@/components/hotels/hotel-ui";
 import { useResource } from "@/lib/itineraries/use-resource";
 import { asHotelResults, isDate, money, nightsBetween, plural, stayLabel, todayIso } from "@/lib/hotels/contracts";
@@ -116,12 +116,12 @@ function SearchForm({ saved, onSearch }: { saved: URLSearchParams; onSearch: (qu
   return <form className={styles.search} onSubmit={submit} noValidate aria-label="Hotel search">
     <div className={styles.searchRow}>
       <div>
-        <ReferenceSelect kind="countries" label="Country" value={countryCode} onOptions={ignoreOptions}
-          onChange={([code]) => { setCountryCode(code ?? ""); setCityId(""); }} />
+        <CountrySelect label="Country" value={countryCode} onOptions={ignoreOptions}
+          onChange={(code) => { setCountryCode(code ?? ""); setCityId(""); }} />
         {errors.country && <small className="field-error" role="alert">{errors.country}</small>}
       </div>
-      {countryCode ? <ReferenceSelect kind="cities" label="City" countryCodes={[countryCode]} value={cityId} onOptions={ignoreOptions}
-        onChange={([id]) => setCityId(id ?? "")} />
+      {countryCode ? <CitySelect label="City" countryCodes={[countryCode]} value={cityId} onOptions={ignoreOptions}
+        onChange={(id) => setCityId(id ?? "")} />
         : <div className="field"><label htmlFor="city-placeholder">City</label><select id="city-placeholder" disabled><option>Choose a country first</option></select><small className="muted">Optional: leave empty to search the whole country.</small></div>}
       <FormField name="checkIn" label="Check-in" type="date" min={today} required defaultValue={saved.get("checkIn") ?? ""} error={errors.checkIn} />
       <FormField name="checkOut" label="Check-out" type="date" min={today} required defaultValue={saved.get("checkOut") ?? ""} error={errors.checkOut} />
