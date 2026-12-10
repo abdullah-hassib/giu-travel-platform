@@ -141,3 +141,50 @@ test("admin screens fit mobile/tablet with keyboard-accessible scrolling tables"
     if (path === "accounts" || path === "providers") await page.screenshot({ path: info.outputPath(`${path}-${width}.png`), fullPage: true, animations: "disabled" });
   }
 });
+
+test("administrator creates hotel from official location and sees returned provider ID", async ({ page }) => {
+  const meta = { page: 1, limit: 10, total: 1, totalPages: 1 };
+  await page.route("**/api/countries?*", route => route.fulfill({ json: { data: [{ code: "EG", name: "Egypt", currency: "EGP" }], meta } }));
+  await page.route("**/api/cities?*", route => {
+    expect(new URL(route.request().url()).searchParams.get("countryCode")).toBe("EG");
+    return route.fulfill({ json: { data: [{ city_id: "cairo", name: "Cairo", country_code: "EG" }], meta } });
+  });
+  await setup(page, "/admin/providers");
+  const form = page.getByRole("form", { name: "Create provider profile" });
+  await form.getByLabel(/^New provider name/).fill("Final demo hotel");
+  await form.getByLabel(/^Hotel address/).fill("Cairo");
+  await expect(form.getByLabel("Hotel country")).toBeEnabled();
+  await form.getByLabel("Hotel country").selectOption("EG");
+  await expect(form.getByLabel("Hotel city")).toBeEnabled();
+  await form.getByLabel("Hotel city").selectOption("cairo");
+  const id = "507f1f77bcf86cd799439199";
+  await page.route("**/api/hotels", async route => {
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().postDataJSON()).toEqual({ name: "Final demo hotel", address: "Cairo", countryCode: "EG", cityId: "cairo", starRating: 3, description: "", amenities: [] });
+    await route.fulfill({ status: 201, json: { id, name: "Final demo hotel" } });
+  });
+  await form.getByRole("button", { name: "Create hotel" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Provider created" })).toContainText(id);
+});
+test("administrator creates airline with a logo, duplicate errors do not claim success", async ({ page }) => {
+  await setup(page, "/admin/providers");
+  const form = page.getByRole("form", { name: "Create provider profile" });
+  await form.getByLabel("Profile category").selectOption("airline");
+  await form.getByLabel(/^New provider name/).fill("Final demo air");
+  await form.getByLabel(/^Airline code/).fill("zz");
+  await form.getByLabel(/^Airline logo/).setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("fixture") });
+  let requests = 0;
+  await page.route("**/api/airlines", async route => {
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().headers()["content-type"]).toContain("multipart/form-data;");
+    expect(route.request().postData()).toContain("filename=\"logo.png\"");
+    expect(route.request().postData()).toContain("ZZ");
+    requests++;
+    await route.fulfill(requests === 1 ? { status: 409, json: { message: "Airline code already exists" } } : { status: 201, json: { id: "507f1f77bcf86cd799439200", name: "Final demo air" } });
+  });
+  await form.getByRole("button", { name: "Create airline" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Airline code already exists" })).toBeVisible();
+  await expect(page.getByText("Provider created", { exact: true })).toHaveCount(0);
+  await form.getByRole("button", { name: "Create airline" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Provider created" })).toContainText("Final demo air");
+});

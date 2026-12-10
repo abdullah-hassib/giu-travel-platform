@@ -459,3 +459,23 @@ Prompt / request: Finish Kuwaity's incomplete reference frontend, test and merge
 How AI output was used: Preserved Kuwaity's initial typed API adapter and integrated latest develop, corrected country and airport response fields, validated public response and pagination contracts and supported filters, centralized the existing official-data lookups, moved shared reference/currency controls into a common module, and added searchable official IATA/time-zone options for flight search and moderator scheduling. Connected existing hotel, traveler, itinerary and profile consumers to the shared controls. Added focused contract/browser tests and usage documentation. No backend business rules or official CSV data were changed.
 Verification and limits: Local frontend lint/typecheck/build and controlled browser/contract regression tests; real NestJS reference/profile integration tests use a disposable MongoDB replica set, not shared Atlas. The controlled browser fixture does not establish real Stripe or production service behavior. No private credentials or real user records were used. Kuwaity's original commit remains in history; the completion/integration is AI-assisted.
 ================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib (integration assistance)
+Tool: ChatGPT
+Related requirements / scope: PR #65 (MK hotels/community) and integrated demo setup
+Prompt / request: Review and merge MK's completed hotels, blog and moderation frontend, then prepare Stripe test-mode and a historical hotel review demonstration.
+How AI output was used: Reviewed the contribution and integration with shared checkout and notifications, merged the reviewed PR, connected hotel notification links, and added a disposable-demo-only synthetic historical hotel stay/review seed and documented Stripe sandbox setup. No synthetic payment or refund was fabricated.
+Verification and limits: Regression and isolated HTTP/database tests were used for the reviewed code. Actual shared Atlas credentials and current Stripe test account configuration were not accessed; the genuine M2 payment demonstration remains an operator acceptance step.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib
+Tool: ChatGPT
+Related requirements / scope: M2 H7 final integration, FLT-01, HTL-01, ITN-18 and GEN-12
+Prompt / request: Perform all final checks and tests, fix remaining work and complete the integrated project.
+How AI output was used: Reviewed the integrated develop baseline, filled the missing admin provider creation forms (hotel with official country/city, airline with uploaded logo), added date/guest-preserving links from itinerary hotel search to hotel details, removed a redundant disabled navigation item, added controlled regression tests, frontend CI, exact-commit M2 packaging workflow and final README/checklist. Preserved all existing domain logic and Git contributions; no direct changes to main.
+Verification and limits: Backend lint, typecheck, build, 209 unit and 666 isolated HTTP/database tests passed; reference validation passed. The original integrated frontend passed 191 tests. A real browser smoke used a temporary local replica set and the actual Next/Nest apps for registration, traveler/admin login, preferred currency, role denial, hotel creation, airline logo upload and Swagger. Frontend CI tests controlled HTTP fixtures rather than real Stripe; actual shared Atlas/Stripe/FX setup and instructor acceptance remain outstanding. No private credentials, real payments, shared database mutations or submission upload were performed.
+================================================

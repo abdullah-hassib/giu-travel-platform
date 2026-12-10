@@ -1,0 +1,50 @@
+name: Milestone 2 source submission package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package-source:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and package exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in README.md AI_PROMPTS.txt backend/package.json backend/package-lock.json backend/.env.example frontend/package.json frontend/package-lock.json frontend/.env.example docs/M2_FINAL_CHECKLIST.md; do
+            test -s "$path"
+          done
+          if git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)(node_modules|dist|coverage|uploads|\.next|test-results|playwright-report)/' | grep -vE '(^|/)\.env\.example$'; then
+            echo "Private runtime configuration or generated files are tracked; refusing archive."
+            exit 1
+          fi
+          dir="$RUNNER_TEMP/m2-submission"
+          mkdir -p "$dir"
+          archive="giu-travel-milestone2-$(git rev-parse --short=12 HEAD).zip"
+          git archive --format=zip --output="$dir/$archive" HEAD
+          cd "$dir"
+          sha256sum "$archive" > "$archive.sha256"
+          {
+            echo "Project: GIU Travel Planning and Booking Platform"
+            echo "Scope: integrated Milestone 2 frontend and backend"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Full source commit SHA: $GITHUB_SHA"
+            echo "Source archive: $archive"
+            echo "SHA-256: $(cut -d' ' -f1 "$archive.sha256")"
+            echo "History: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+            echo "This package does not execute tests or submit to GIU. See CI and docs/M2_FINAL_CHECKLIST.md for acceptance gates."
+          } > RELEASE_MANIFEST.txt
+          unzip -t "$archive" | tail -n 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: milestone2-source-${{ github.sha }}
+          path: ${{ runner.temp }}/m2-submission/
+          if-no-files-found: error
+          retention-days: 90
