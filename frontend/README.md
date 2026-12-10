@@ -1,8 +1,8 @@
 # GIU Travel frontend
 
-GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds accounts; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administration; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary editor, budgets and FX; read [ITINERARIES.md](docs/ITINERARIES.md). These are merged into develop. [H6 / issue #55](https://github.com/abdullah-hassib/giu-travel-platform/issues/55) adds public discovery/detail, sharing/cloning and private itinerary-derived hotel/flight search; read [PUBLIC_ITINERARIES.md](docs/PUBLIC_ITINERARIES.md). H3 / issue #52 adds shared Stripe checkout and owner payment/refund status; read [CHECKOUT.md](docs/CHECKOUT.md). This H3 branch integrates develop through H6 for PR #60 review; teammate feature branches remain separate. The NestJS backend is unchanged.
+GitHub [issue #50](https://github.com/abdullah-hassib/giu-travel-platform/issues/50), M2 / Hassib H1, provides the shared Next.js App Router / React / strict TypeScript foundation, cookie sessions, layouts and guarded role-home shells. [H2 / issue #51](https://github.com/abdullah-hassib/giu-travel-platform/issues/51) adds accounts; read [ACCOUNTS.md](docs/ACCOUNTS.md). [H4 / issue #53](https://github.com/abdullah-hassib/giu-travel-platform/issues/53) adds administration; read [ADMINISTRATION.md](docs/ADMINISTRATION.md). [H5 / issue #54](https://github.com/abdullah-hassib/giu-travel-platform/issues/54) adds the private itinerary editor, budgets and FX; read [ITINERARIES.md](docs/ITINERARIES.md). These are merged into develop. [H6 / issue #55](https://github.com/abdullah-hassib/giu-travel-platform/issues/55) adds public discovery/detail, sharing/cloning and private itinerary-derived hotel/flight search; read [PUBLIC_ITINERARIES.md](docs/PUBLIC_ITINERARIES.md). H3 / issue #52 adds shared Stripe checkout and owner payment/refund status; read [CHECKOUT.md](docs/CHECKOUT.md). H3, Adham’s flight flows, Omar’s notifications/audit history, MK’s hotels/community/moderation and Kuwaity’s references are integrated in develop.
 
-MK (M2) adds hotels, hotel bookings and reviews, the hotel moderator workspace, the blog/community pages and the admin report queue; read [MK_HOTELS_COMMUNITY.md](docs/MK_HOTELS_COMMUNITY.md). That branch also adds five read endpoints to MK's backend modules, so run the backend from the same branch.
+MK (M2) adds hotels, hotel bookings and reviews, the hotel moderator workspace, the blog/community pages and the admin report queue; read [MK_HOTELS_COMMUNITY.md](docs/MK_HOTELS_COMMUNITY.md). MK’s change includes five read endpoints to the backend, so run both applications from the same integrated commit. See the [final checklist](../docs/M2_FINAL_CHECKLIST.md).
 
 ## Install and run
 
@@ -30,7 +30,7 @@ Production also listens on port 3001. A production deployment requires HTTPS, th
 
 ## API boundary and cookies
 
-`next.config.ts` implements an external rewrite from `/api/:path*` to the fixed NestJS origin, preserving `/api`. Browser code calls only relative same-origin URLs. There are no Next route handlers, new CORS rules or backend changes. Destination credentials, query strings and paths are rejected in the configured upstream. Browser-supplied URLs cannot choose it.
+`next.config.ts` implements an external rewrite from `/api/:path*` to the fixed NestJS origin, preserving `/api`. Browser code calls only relative same-origin URLs. There are no Next route handlers or new CORS rules in the shared transport. Destination credentials, query strings and paths are rejected in the configured upstream. Browser-supplied URLs cannot choose it.
 
 The backend contract was checked against [API_CONVENTIONS.md](../backend/docs/API_CONVENTIONS.md), [AuthController](../backend/src/modules/auth/auth.controller.ts), [auth DTOs](../backend/src/modules/auth/dto/auth.dto.ts), [cookie helpers](../backend/src/modules/auth/security/session-cookie.ts), [user schema](../backend/src/modules/users/schemas/user.schema.ts) and [public identity projection](../backend/src/modules/users/users.service.ts). Actual source takes precedence over older proposed conventions. Do not apply the old generic pagination default to endpoint-specific fixed-ten-row responses.
 
@@ -63,7 +63,7 @@ This issue deliberately does not implement authenticated dynamic SSR; the offici
 
 | Backend role | Role home | Navigation extension owners |
 | --- | --- | --- |
-| `traveler` | `/my` | Shared traveler navigation; feature pages remain separate |
+| `traveler` | `/my` | Integrated traveler navigation and feature pages |
 | `admin` | `/admin` | Hassib shell/accounts/providers/bookings; MK reports; Omar audit |
 | `airline_moderator` | `/moderator/airline` | Adham |
 | `hotel_moderator` | `/moderator/hotel` | MK |
@@ -142,6 +142,6 @@ H3 adds both booking types, exact policy/payment bodies, stale acceptance, expir
 
 `npm test` temporarily builds with the fixture upstream. Afterward, **run `npm run build` again** to restore the normal localhost:3000 production target before `npm start`. `npm run dev` always reads the normal current configuration. Optional `test:contracts` / `test:browser` select subsets (both still start the isolated servers).
 
-Real-backend acceptance is explicitly **pending user approval and an available running backend**. After approval, verify actual login, `/auth/me`, access-expiry refresh, logout and denied-role responses through localhost:3001, using privately entered credentials. Do not infer this acceptance from controlled tests, start the shared backend silently or inspect its private environment file. See [verification notes](docs/H1_VERIFICATION.md) for actual results and limits.
+The [final checklist](../docs/M2_FINAL_CHECKLIST.md) records integrated checks separately from controlled tests. Shared Atlas, signed Stripe test webhooks and the final on-device demonstration must still be verified using privately configured services. Never use the controlled fixture key for a real payment.
 
 H1 contributes ACC-04/06/10/11/19 and shared GEN-02/03/04/05/13/14/15/16/17 infrastructure. Reusable primitives alone do not complete every later domain form/list/confirmation requirement. Official scope: [project PDF](../docs/requirements/official-giu-project-description.pdf), supplied M2 task brief and issue #50. Framework references: [Next rewrites](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites), [App Router installation](https://nextjs.org/docs/app/getting-started/installation), [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).

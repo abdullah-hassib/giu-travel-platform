@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { FormField } from "../ui/form-field";
 import { Alert } from "../ui/status";
+import { CreateProvider } from "./create-provider";
 import { AdminHeading, SelectField, StatusBadge } from "./shared";
 
 interface Command { type: ProviderType; id: string; action: "deactivate" | "reactivate" }
@@ -31,7 +32,7 @@ export function Providers() {
     catch (failure) { setError(errorMessage(failure)); }
     finally { busy.current = false; setPending(false); }
   }
-  return <><AdminHeading title="Providers">Manage provider availability. Hotel and airline creation/editing remain with their domain teams.</AdminHeading>
+  return <><AdminHeading title="Providers">Create provider profiles, assign their moderators, and manage provider availability.</AdminHeading>
     <div className="admin-panel"><p>Use an existing provider ID supplied by the responsible hotel or airline administrator. Confirm the provider type and ID carefully before changing its availability.</p>
       {!command && error && <Alert tone="error">{error}</Alert>}
       {confirmed && <Alert tone="success" title="Provider command confirmed"><p>{confirmed.type} · {confirmed.id}</p><p>Last confirmed status: <StatusBadge value={confirmed.action === "deactivate" ? "deactivated" : "active"} />. Another administrator may change it later.</p></Alert>}
@@ -42,7 +43,7 @@ export function Providers() {
         <Button type="submit">Review provider change</Button>
       </form>
     </div>
-    <section className="admin-panel"><h2>Provider profiles</h2><p>Hotel and airline profile creation/editing tools will appear here when available. You can manage existing providers’ availability above.</p></section>
+    <CreateProvider />
     <ConfirmDialog open={!!command} title={command?.action === "reactivate" ? "Reactivate provider?" : "Deactivate provider?"} confirmLabel="Confirm provider change" pending={pending} onCancel={() => { setCommand(null); setError(""); }} onConfirm={() => void apply()}>
       <p>{command?.type} · {command?.id}</p><p>{command?.action === "deactivate" ? "New bookings will be blocked and this provider will be hidden from search. Existing Confirmed bookings remain valid." : "This provider will be available for search and new bookings again."}</p>{error && <Alert tone="error">{error}</Alert>}
     </ConfirmDialog>
