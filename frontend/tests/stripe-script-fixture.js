@@ -7,7 +7,15 @@ window.Stripe = function () {
       clientSecret = options.clientSecret;
       const listeners = new Map();
       const element = {
-        on(name, callback) { listeners.set(name, callback); if (name === "ready") setTimeout(() => callback(element), 10); },
+        on(name, callback) {
+          listeners.set(name, callback);
+          const loadFailure = window.location.search.includes("stripeLoadError=1");
+          if (name === "ready" && !loadFailure) setTimeout(() => callback(element), 10);
+          if (name === "loaderror" && loadFailure) setTimeout(() => callback({
+            elementType: "payment",
+            error: { type: "api_error", code: "api_connection_error", message: "Controlled Stripe frame failure" },
+          }), 10);
+        },
         off(name) { listeners.delete(name); },
         mount(node) { const label = document.createElement("p"); label.textContent = "Controlled Stripe Payment Element (no real card data)"; label.setAttribute("role", "status"); node.appendChild(label); },
         destroy() {}, unmount() {}, update() {},

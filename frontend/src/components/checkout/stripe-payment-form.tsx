@@ -18,8 +18,15 @@ function SecureForm({ disabled, beforeConfirm, onBusy, onFinished }: Omit<Props,
   const elements = useElements();
   const locked = useRef(false);
   const [ready, setReady] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (ready || loadFailed) return;
+    const timer = window.setTimeout(() => setSlow(true), 15000);
+    return () => window.clearTimeout(timer);
+  }, [ready, loadFailed]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current || disabled || !ready || !stripe || !elements) return;
@@ -44,8 +51,18 @@ function SecureForm({ disabled, beforeConfirm, onBusy, onFinished }: Omit<Props,
   return <form className="form-stack" onSubmit={submit} aria-label="Secure test payment" aria-busy={pending}>
     <p>Your card details stay inside Stripe’s secure payment form. Use test-mode payment details only.</p>
     {error && <Alert tone="error">{error}</Alert>}
-    <PaymentElement onReady={() => setReady(true)} onLoadError={() => { setReady(false); setError("The secure payment form could not load. Refresh checkout to try again."); }} />
-    {!ready && !error && <p role="status">Loading Stripe’s secure form…</p>}
+    {loadFailed && <Alert tone="error">Stripe&apos;s secure card fields could not load. Check the browser console and network, then refresh checkout.</Alert>}
+    <PaymentElement
+      onReady={() => { setReady(true); setSlow(false); setLoadFailed(false); }}
+      onLoadError={() => {
+        // Avoid recording provider-supplied error messages or payment details.
+        console.error("[checkout] Stripe PaymentElement failed to load");
+        setReady(false);
+        setSlow(false);
+        setLoadFailed(true);
+      }}
+    />
+    {!ready && !loadFailed && <p role="status">{slow ? "Stripe’s secure card fields are taking longer than expected. Check for blocked Stripe requests or browser extensions; refresh checkout if they never appear." : "Loading Stripe’s secure form…"}</p>}
     <Button type="submit" disabled={disabled || !ready || !stripe || !elements} pending={pending}>{pending ? "Submitting payment…" : "Pay with Stripe (test mode)"}</Button>
   </form>;
 }

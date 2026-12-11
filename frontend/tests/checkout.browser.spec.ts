@@ -49,6 +49,18 @@ for (const type of ["flight", "hotel"]) test(`${type} accepts real-shaped polici
   expect(page.url()).not.toContain("secret");
 });
 
+test("Stripe-hosted Element load failures show a safe error and prevent card submission", async ({ page }) => {
+  await seed(page, "hotel");
+  await login(page);
+  await page.goto(`/checkout/hotel/${bookingId}?stripeLoadError=1`);
+  await page.getByRole("checkbox", { name: /^I accept/ }).check();
+  await page.getByRole("button", { name: "Continue to secure payment" }).click();
+  await expect(page.getByText("Stripe's secure card fields could not load.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay with Stripe (test mode)" })).toBeDisabled();
+  const stats = await (await page.request.get(`/api/__checkout/stats?key=hotel:${bookingId}`)).json();
+  expect(stats.confirm).toBe(0);
+});
+
 test("stale acceptance returns 409 and requires fresh review and an unchecked consent", async ({ page }) => {
   await open(page, "hotel", "stale");
   await page.getByRole("checkbox", { name: /^I accept/ }).check();
