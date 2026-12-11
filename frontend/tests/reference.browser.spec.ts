@@ -34,6 +34,22 @@ test("flight airport picker reads all pages, displays Cairo zone, filters and ke
   expect(q.get("arrivalAirportCode")).toBe("JFK");
 });
 
+test("flight price filters remain visible and are preserved when searching again", async ({ page }) => {
+  const query = "departureAirportCode=CAI&arrivalAirportCode=JFK&departureDate=2027-06-10&passengers=1&children=0&infants=0&minPriceMinor=12500&maxPriceMinor=75000&sortBy=price&order=asc";
+  await page.route("**/api/flights/search?*", route => route.fulfill({ json: {
+    outbound: { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } }, inbound: null,
+  } }));
+  await page.goto(`/flights?${query}`);
+  await expect(page.getByLabel("Minimum fare (USD)")).toHaveValue("125");
+  await expect(page.getByLabel("Maximum fare (USD)")).toHaveValue("750");
+  const request = page.waitForRequest(r => r.url().includes("/api/flights/search?") && new URL(r.url()).searchParams.get("minPriceMinor") === "12500");
+  await page.getByRole("button", { name: "Search flights" }).click();
+  const filters = new URL((await request).url()).searchParams;
+  expect(filters.get("minPriceMinor")).toBe("12500");
+  expect(filters.get("maxPriceMinor")).toBe("75000");
+  await expect(page.getByText("Only future scheduled flights from active airlines", { exact: false })).toBeVisible();
+});
+
 test("hotel country changes clear the city; unseeded service can be retried without fabricated choices", async ({ page }) => {
   let unavailable = true;
   await page.route("**/api/countries?*", route => unavailable ? route.fulfill({ status: 503, json: { message: "Official reference data must be seeded before lookup" } }) : route.fulfill({ json: { data: [{ code: "EG", name: "Egypt", currency: "EGP" }, { code: "FR", name: "France", currency: "EUR" }], meta: { page: 1, limit: 10, total: 2, totalPages: 1 } } }));
