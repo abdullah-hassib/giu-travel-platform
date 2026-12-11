@@ -97,9 +97,9 @@ function SearchForm({ query, airports, onSearch }: {
     </div>
     <div className={styles.grid}>
       <FormField name="minPrice" label="Minimum fare (USD)" type="number" min="0" step="0.01"
-        defaultValue={price("minPrice")} error={validation.minPrice} />
+        defaultValue={price("minPriceMinor")} error={validation.minPrice} />
       <FormField name="maxPrice" label="Maximum fare (USD)" type="number" min="0" step="0.01"
-        defaultValue={price("maxPrice")} error={validation.maxPrice} />
+        defaultValue={price("maxPriceMinor")} error={validation.maxPrice} />
       <label className="field">Sort by
         <select name="sortBy" defaultValue={saved.get("sortBy") ?? "price"}>
           <option value="price">Price</option>
@@ -197,7 +197,7 @@ export function FlightSearch() {
         const title = leg === "outbound" ? "Outbound flights" : "Return flights";
         return <section key={leg} className={styles.result} aria-labelledby={leg}>
           <h2 id={leg}>{title}</h2>
-          {page.data.length === 0 && <PageState title="No matching flights" description="Try changing your airports, dates, or filters." />}
+          {page.data.length === 0 && <PageState title="No matching flights" description="Only future scheduled flights from active airlines with enough available seats are shown. Check the exact departure date and airport route, or remove cabin and fare filters." />}
           {page.data.map((flight) => <article key={flight.id} className={styles.result}>
             <h3>{flight.airline.name} · {flight.flightNumber}</h3>
             <FlightSummary flight={flight} party />
