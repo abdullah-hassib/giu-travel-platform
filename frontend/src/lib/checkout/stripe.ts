@@ -8,9 +8,9 @@ export const checkoutKey = testPublishableKey(process.env.NEXT_PUBLIC_STRIPE_PUB
 let stripePromise: Promise<Stripe | null> | undefined;
 export function stripeForCheckout(): Promise<Stripe | null> {
   if (!checkoutKey) return Promise.resolve(null);
-  stripePromise ??= loadStripe(checkoutKey).catch((error: unknown) => {
-    // Preserve a safe reason when hosted Stripe.js fails; do not log the key or payment data.
-    console.error("[checkout] Stripe.js initialization failed", error instanceof Error ? error.message : "unknown error");
+  stripePromise ??= loadStripe(checkoutKey).catch(() => {
+    // Log a fixed diagnostic without provider-supplied error text.
+    console.error("[checkout] Stripe.js initialization failed");
     return null;
   });
   return stripePromise;
