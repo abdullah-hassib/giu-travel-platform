@@ -525,6 +525,7 @@ export class FlightBookingsService implements OnModuleInit, OnModuleDestroy {
   view(booking: FlightBooking & { _id: { toString(): string } }) {
     return {
       id: booking._id.toString(),
+      paymentId: booking.paymentId && /^[a-f\d]{24}$/i.test(booking.paymentId) ? booking.paymentId : null,
       reference: ['Confirmed', 'Completed', 'Cancelled'].includes(booking.status) ? booking.bookingReference : null,
       status: this.completed(booking) ? 'Completed' : booking.status,
       segments: booking.segments,

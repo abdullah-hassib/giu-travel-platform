@@ -259,3 +259,233 @@ Prompt / request (chronological paraphrase): Get every Milestone 1 submission de
 How AI output was used: Curated this chronological AI contribution record from the original detailed entries; prepared source-package/checksum and release instructions, preserving the original detail in prior Git commits. Reviewed the final submission checklist and stable branch strategy.
 Verification and limits: This release-preparation entry records work performed in the repository; GitHub checks, merged release state and packaged artifact must be verified separately before declaring them complete. No portal upload, private credential handling or new backend feature is claimed.
 ================================================
+
+================================================
+Date: 2026-12-06
+Student: Hassib
+Tool: Codex
+Related requirements / scope: GitHub #50 (M2/Hassib H1), ACC-04/06/10/11/19; shared GEN-02/03/04/05/13/14/15/16/17 foundation
+Prompt / request (chronological paraphrase): Inspect latest develop, official instructions and real authentication DTOs/controllers; propose the architecture, then implement only the Next.js frontend foundation, cookie-safe shared client, minimal login/logout and role UX guards. Verify controlled proxy behavior without private secrets or unapproved live backend tests, document teammate extension points, commit/push a feature branch and open a PR into develop.
+How AI output was used: Assisted with frontend/ scaffolding on feature/m2-h1-frontend-foundation from develop 37b32b2; responsive CSS tokens/layouts/navigation and reusable UI; typed sanitized identity/error contracts; fixed-origin /api rewrite; browser session provider and cross-tab Web Lock serialization; 401 single refresh/retry, 403 no-refresh and ambiguous-response handling; safe return URLs, role shells and a restricted temporary-password notice. Added synthetic transport/browser tests and README/verification contracts. The broader supplied M2 brief was treated as context; registration/profile/password forms, checkout/admin CRUD/itineraries and teammates' feature pages remain excluded. No backend module or credential configuration was changed.
+Verification and limits: Final npm ci, lint, strict TypeScript and normal production build passed. All 29 controlled checks passed (13 contract, 16 Chromium), including two forwarded Set-Cookie headers, HttpOnly/SameSite/Path behavior, absent /api cookies on page requests, guest/role/return flows, multi-tab refresh and logout. Reviewed 390/1440-pixel public/login screenshots. Early test failures and a real logout redirect race were corrected before the final complete run. Npm audit reported zero vulnerabilities; compatible ESLint 9 emits an upstream deprecation notice. No private .env contents, live NestJS/Atlas account smoke, Stripe calls, production HTTPS verification, authenticated SSR or successful CI/merge is claimed. Material changes are in frontend/, README.md and this chronological disclosure.
+================================================
+
+================================================
+Date: 2026-12-06
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H1 / #50, GEN-14/15/16/17 visual revision
+Prompt / request (chronological paraphrase): Make the frontend more appealing and travel-related, use a German flag theme and add interesting animations; Higgsfield was permitted but not required.
+How AI output was used: Reworked the landing/login design and shared tokens in black, red and gold. Added original local SVG Alpine/Berlin postcards, passport/boarding-pass motifs, flight-path and entrance animations, hover feedback and reduced-motion overrides. Kept decorative destinations separate from reference selectors or real booking data. Preserved auth/client/backend behavior and existing local files. No external image/video service, private configuration or new dependency was used.
+Verification and limits: Lint and strict TypeScript passed; all 30 controlled checks passed (13 contracts, 17 Chromium), including auth/proxy regression, 320/390/768/1440px overflow and reduced-motion coverage. Reviewed rendered screenshots. Production build restored after fixture testing. Live NestJS/Atlas/HTTPS acceptance remains unverified and requires the previously documented approval. Follow-up commit belongs to the existing H1 PR #57.
+================================================
+
+================================================
+Date: 2026-12-06
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H1 / #50, GEN-14/15/16/17 layout follow-up
+Prompt / request (chronological paraphrase): Change the repeated template/card layout and use Higgsfield. After access failures, explicitly chose to wait for Higgsfield while independent layout work continued.
+How AI output was used: Replaced the landing card grid with a full-width landscape hero, editorial travel narrative and city panorama. Added an independent full-screen split sign-in composition without the public header/footer; retained shared guarded workspaces and German flag tokens. Adapted responsive/reduced-motion tests for the new compositions. Plugin discovery found Higgsfield installed but its generation tools were absent; browser/native-browser access failed. No Higgsfield asset was generated, purchased or substituted under that name. Existing local illustrations remain temporary pending access.
+Verification and limits: Lint/strict TypeScript and all 30 controlled checks passed, including responsive layouts at 320/390/768/1440px, separate login landmarks, reduced motion and auth/proxy regression. Reviewed rendered mobile/desktop screenshots. Normal production build restored after fixture testing. Higgsfield integration remains deferred by user choice. No backend files, private environment contents, real NestJS account flows or payment operations were involved.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: M2 initial public flight discovery slice, FLT-02/11/12/15/17 and GEN-06
+Prompt / request (chronological paraphrase): Start my frontend part, using the attached M2 frontend assignment for context.
+How AI output was used: Implemented public flight search and details with the shared API client and UI components, URL-backed criteria and independent outbound/return pages, local airport times, and a reference-backed airport dropdown pending the shared picker.
+Verification and limits: Frontend lint and production build passed, including TypeScript checks. The local backend was unavailable, so the API integration was checked against the NestJS source and live acceptance remains pending. Booking, checkout, traveler bookings, and moderator workflows are beyond this initial slice.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-19/21/22 and round-trip booking selection
+Prompt / request (chronological paraphrase): Continue my frontend work after previewing flight search and signing into the sample traveler account.
+How AI output was used: Added outbound and return cabin selection, traveler-gated passenger and baggage forms, server quote review, and one hold request for the selected itinerary. The hold receipt displays the booking ID, total and server expiry. Shared checkout is pending its frontend integration.
+Verification and limits: Exercised the round-trip guest-to-traveler flow in Chromium at mobile width with the temporary synthetic preview API. Verified invalid DOB feedback, a baggage quote and a single hold receipt. Live NestJS and payment acceptance remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-25 and read-only FLT-26 refund preview
+Prompt / request (chronological paraphrase): Continue with My Flight Bookings after testing search and seat holds.
+How AI output was used: Added paginated Upcoming, Past, and Cancelled traveler views, private booking detail navigation, and display of server-returned refund information through the shared authenticated client.
+Verification and limits: Lint and production build passed. A Chromium mobile preview verified sign-in redirect, all three groups, detail and back navigation, refund information, and safe handling of a fixture 404. Real ownership acceptance, cancellation submission, and e-ticket downloads remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-23/26 private e-ticket and traveler cancellation
+Prompt / request (chronological paraphrase): Continue with cancellation confirmation and e-ticket downloads after the booking detail page.
+How AI output was used: Added a fresh server refund estimate and confirmation before cancellation, authoritative status updates, and PDF downloads using the shared authenticated transport. Added a focused contract test for PDF response validation and session refresh.
+Verification and limits: Ran all 14 transport contracts and a mobile Chromium flow with the temporary sample API. Verified a PDF download, confirmation dismissal, conflict recovery, successful cancellation and movement into the Cancelled group. Live NestJS/Stripe acceptance and shared refund-status integration remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-01/04/05/08/30 assigned airline workspace foundation
+Prompt / request (chronological paraphrase): Continue with the airline moderator dashboard for review.
+How AI output was used: Implemented the assigned airline profile, name and code edits, JPG/PNG logo upload, current policy display and a paginated schedule with cabin inventory. Added server-side assignment-scoped reads for the profile and schedule, reusing the existing assignment rules.
+Verification and limits: Frontend lint and production build, backend typecheck, and all nine roster and assignment HTTP tests passed against a disposable local MongoDB replica set. The mobile browser preview verified profile editing, logo upload, schedule pagination, and traveler route denial using sample data. Flight creation and editing, policy editing, roster UI and cancellation remain later work.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-02/03/04/05 moderator flight creation and schedule editing
+Prompt / request (chronological paraphrase): Continue to flight creation and schedule editing after reviewing the moderator dashboard.
+How AI output was used: Added an assigned moderator editor for official airports, airport-local departure and arrival times, and cabin capacity, fares, and baggage at creation. Existing scheduled flights use a partial schedule update that preserves untouched times. Reused the same reference-backed airport loader as public search.
+Verification and limits: Mobile Chromium preview covered two-cabin creation, identical airport feedback, correct airport-local values, a PATCH containing only changed fields, duplicate rejection with preserved input, and the absence of edit actions on cancelled flights. Browser checks used sample data. Cabin edits after creation and live verification remain pending.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-04/05/30 cabin and airline policy management
+Prompt / request (chronological paraphrase): Continue with edits to existing cabins, baggage policy, and cancellation tiers.
+How AI output was used: Added cabin creation on existing scheduled flights, partial fare and capacity updates, and assigned-airline policy forms. Reused cabin form fields for flight creation and kept server validation authoritative for capacity conflicts.
+Verification and limits: Frontend lint and production build passed. Mobile Chromium preview exercised cabin add/edit, occupied-seat limits, server conflict feedback with preserved input, baggage updates, duplicate cancellation threshold rejection, and persisted policies. Three targeted NestJS/MongoDB tests passed for provider ownership and policy validation, occupied-seat limits, and a concurrent hold. The browser preview uses sample data.
+================================================
+
+================================================
+Date: 2026-12-07
+Student: Adham
+Tool: Codex
+Related requirements / scope: FLT-06/29 assigned airline roster, passenger CSV and whole-flight cancellation
+Prompt / request (chronological paraphrase): Finish the moderator work with the passenger roster, CSV export and whole-flight cancellation.
+How AI output was used: Added per-flight roster navigation, cabin inventory, paginated booking/passenger information, authenticated CSV download, and whole-flight cancellation with explicit confirmation. Reused the shared authenticated transport and download handling.
+Verification and limits: Frontend lint, production build, 15 transport contracts and 12 targeted NestJS/MongoDB tests passed. The mobile preview verified roster pagination, all-page CSV content, confirmation dismissal and submission, refreshed cancellation state and foreign-flight denial. The browser preview uses sample data. Shared checkout, refund-status UI and cross-owner integration remain pending.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H3 / GitHub #52, PAY-01/02/03/04 shared checkout and owner payment/refund status
+Prompt / request (chronological paraphrase): Inspect latest develop, H1 and real backend payment/policy/refund contracts; present a scoped integration plan, implement shared flight/hotel checkout with official Stripe Elements, explicit policy acceptance, authoritative settlement/retry/status, safe teammate navigation and controlled tests. Keep H2 PR #59 and flight PR #58 separate, do not merge, and deliver a committed/pushed branch with a PR into develop. Do not read private secrets or use shared Atlas/real Stripe without approval.
+How AI output was used: Assisted with validated public DTO projections, checkout/policy/status routes and components, official Stripe loader/Payment Element integration, transient client-secret handling, double-submit locks, stale-policy/expiry/retry recovery, bounded read-only status polling and documentation of shared imports and exact API bodies. Reused H1 auth/client/guards/design and preserved all backend and teammate modules. Added isolated synthetic HTTP/Stripe-script fixtures solely under frontend/tests and updated the public environment template, README and checkout integration guide.
+Verification and limits: npm ci completed with zero reported vulnerabilities; lint with zero warnings, strict typecheck and normal production build passed. All 57 controlled checks passed (20 contract, 37 Chromium), including 27 H3 checks plus all 30 H1 checks. Inspected 320/768px synthetic checkout screenshots. Corrected an asynchronous test assertion before the final full run. The fixture models settlement but does not send or verify a genuine signed webhook; actual Stripe-hosted Elements, 3DS and NestJS/Atlas end-to-end acceptance remain unverified and require explicit approval/configuration. No private environment contents, real Stripe requests, shared database operations, backend edits or teammate PR merges were performed. Production build restored to the normal upstream after fixture tests. Commit/push/PR status is verified separately in the delivery report.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H2 / GitHub #51, ACC-01/04/05/06/08/09/10/12/19
+Prompt / request (chronological paraphrase): Complete registration, existing login behavior, forced/normal password change, own profile with real reference-backed currency options, confirmed deactivation and tests. Reuse H1, inspect actual backend DTOs/controllers/Swagger decorators, preserve secrets/teammate modules and open a reviewed PR without auto-merging. The resumed request specifies develop with H1 merged at 9eea69c.
+How AI output was used: Continued the existing uncommitted H2 draft and verified feature/m2-h2-accounts includes current develop 9eea69c. Added exact registration/password forms, non-secret profile editing, API-backed CurrencySelect fallback/swap point, inline backend errors and confirmed 409-safe deactivation. Extended H1's existing client only with a credential-check 401 opt-out, and its session context with confirmed-204 session ending. Password preflight can refresh expired access; incorrect current-password 401 does not revoke the valid UX identity. Profile saves refetch shared identity, and identity-keyed forms discard previous-account drafts. Matched email/length/phone validation to backend dependency versions; preserved black/red/gold styling and role/cookie guards. Added controlled account fixtures/browser/contract checks and updated frontend documentation. No second auth client/provider or backend module change.
+Verification and limits: Fresh npm ci, lint, strict TypeScript and production build passed on Node 24.21.0. Full controlled suite passed all 54 cases (18 contracts, 36 Chromium) after correcting two test setup assumptions; includes 24 new H2 cases plus H1 regression. Reviewed synthetic 320px profile/registration and 768px registration screenshots. The final production rewrite was restored to localhost:3000. Real NestJS/Atlas/production HTTPS acceptance remains unverified: no private .env contents or real account credentials were read, and no shared seed, booking or Stripe operation occurred. Kuwaity's selector was absent; the documented API-backed fallback is ready to swap. Existing local generated AGENTS.md is preserved. PR targets develop and is not auto-merged; no successful frontend GitHub Actions run is claimed.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H4 / GitHub #53, ACC-07a/11/13/14/15/16/17 and GEN-02/03/04/05; reporting/content moderation and audit remain with their owners
+Prompt / request (chronological paraphrase): Inspect H1/H2, issue #53 and real NestJS administration contracts, present a short plan, then implement only administrator accounts/actions, temporary-password reset, moderator provisioning, provider status commands and read-only combined booking oversight. Base H4 on unmerged H2, preserve H3/teammate branches/backend, run checks, document, commit/push and open a scoped stacked PR without merging or accessing private credentials/shared Atlas.
+How AI output was used: Added four administrator pages and completed shell navigation, typed positive projections/page parsers, shared administration form/status/list components, confirmed bodyless status mutations and refetch, secure uncontrolled temporary-password forms reusing H2 validation, exact moderator assignment DTOs and date/type/status-filtered booking oversight. Preserved H1/H2 session/client/guards and German-flag styles. Confirmed the absence of a suitable provider directory API and documented validated existing-ID fallbacks instead of inventing lists or rebuilding hotel/airline forms. Added isolated synthetic HTTP fixtures integrated with H2's account/session fixture and controlled browser/contract tests, plus README and ADMINISTRATION.md guidance for teammate integration and later PR retargeting.
+Verification and limits: npm ci passed with zero reported vulnerabilities; the inherited ESLint 9 deprecation notice remains. Lint with zero warnings, strict typecheck and normal production build passed. All 76 controlled checks passed (23 contract, 53 Chromium), including 22 new H4 cases and all 54 H1/H2 cases. Corrected four ambiguous test alert selectors and a real mobile sidebar overflow before the final full suite; reviewed synthetic 320px accounts and 768px provider screenshots, with all four screens tested at both widths. Tests exercise temporary-password reset/provisioning through H2's forced-change workflow but do not execute genuine NestJS transactions or verify Atlas/production HTTPS. No private environment contents, real credentials, shared database writes, Stripe operations, backend changes or PR merges occurred. The final build restores localhost:3000 after fixture tests. H4 targets feature/m2-h2-accounts while H2 PR #59 remains open; retarget/reconcile/retest once H2 merges. Existing generated frontend/AGENTS.md remains untouched and outside this commit. Commit/push/PR status is verified separately in the delivery report.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H5 / GitHub #54, ITN-01/03/05/07/08/09/10/12/14/16/18 and GEN-02/03/04/05/08
+Prompt / request (chronological paraphrase): Inspect current develop with merged H1/H2/H4, official instructions and real itinerary/budget/reference contracts; propose an architecture, then implement the traveler-owned private itinerary editor, activity photos, daily budgets, transport and preferred-currency summary. Reuse shared architecture/selectors where available, preserve H3/teammate branches and H6 scope, validate with controlled tests, document, commit/push and open a reviewed PR into develop without merging or reading private credentials.
+How AI output was used: Implemented own ten-row list/create/delete and a guarded day editor with metadata/visibility updates, exact full-ID reordering, activity/time/cost CRUD, real FormData image upload/delete, native budget/transport CRUD and backend FX summary/503 recovery. Added runtime-owned projections, safe exact decimal-text/BigInt minor-unit conversion/formatting, identity-isolated request state, explicit mutation conflict/uncertainty recovery, canonical summary consistency checks and documented API-backed country/city/attraction fallback adapters. Reused H2 CurrencySelect with an optional amount context preserving profile defaults. Extended the single shared api.request with binary image decoding using the same no-store/cookie/refresh boundary and revoked component-scoped object URLs. Inspected the official PDF and actual DTO/Swagger/source/CSV contracts. No new runtime dependency, frontend FX call, independent reference list, duplicate auth provider/client or backend feature change.
+Verification and limits: npm ci passed with zero reported vulnerabilities (inherited ESLint 9 deprecation notice remains); lint, strict typecheck and normal production build passed. All 105 controlled tests passed (31 contract, 74 Chromium): 29 H5 checks plus all 76 H1/H2/H4 checks. The full journey creates/reorders three days, adds a reference-prefilled activity/JPY cost, uploads and decodes a real PNG, adds EGP budget/EUR transport, reads synthetic converted totals and verifies reload persistence. Additional cases cover CRUD, five-photo/sixty-day limits, money precision/overflow/zero, private binary 401/403, reference paging/empty/failure, FX stale/fallback/503, foreign owners, conflicts, identity draft isolation and responsive dialogs. Corrected a synthetic cross-tab sign-in setup and a loading-role selector before the final full suite; inspected 320/768px synthetic screenshots. Fixtures model behavior but do not execute real NestJS/Atlas/media/FX transactions; no genuine integration or frontend CI success is claimed. No private .env content, shared database writes, real FX/Stripe calls or branch merges occurred. Build restored to normal localhost:3000. H3/flight/H6 work remains separate, and Kuwaity selector swap points are documented. Commit/push/PR status is verified in the delivery report.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H6 / GitHub #55, ITN-20/21/25/26
+Prompt / request (chronological paraphrase): Inspect latest develop with merged H1/H2/H4/H5, actual public/clone/derived-search controllers and official requirements, present an architecture, then implement guest discovery/detail, share links, explicit private cloning and owner-only derived hotel/flight searches. Preserve H5 ownership and cookie architecture, leave H3/Adham draft branches untouched, validate, document and open an unmerged PR into develop.
+How AI output was used: Added public routes and ten-row filtered browsing, positive public DTO projections with exact public image paths, reusable day/group presentation, fresh canonical sharing and explicit traveler cloning with attribution, safe login returns, duplicate/uncertain-write protection and source rechecks. Reused H5 metadata editing with changed-field PATCH bodies so visibility-only edits send only visibility. Added owner-only hotel/group and official-origin flight searches using authoritative backend selection, actual DTO options and separate outbound/return pagination; documented typed callback handoffs because merged teammate booking routes are absent. Preserved the private owner parser and single API/session system; added uncached public reads, focus/visibility/20-second revalidation and documented rendering/invalidation limits. Inspected source/Swagger/official PDF/CSV contracts, including support for fractional flight duration. Updated shared imports, README and focused integration guidance without backend or dependency changes.
+Verification and limits: npm ci completed with zero reported vulnerabilities (inherited ESLint 9 deprecation notice remains). Lint with zero warnings, strict typecheck and production build passed on Node 24.21.0. All 129 controlled tests passed (38 contract, 91 Chromium): 24 H6 checks and all 105 existing regressions, including H5's editing journey. Tests cover public filters/paging/privacy/images, visibility-only mutation, explicit login/clone/independence, share fallback, backend-derived search selection/paging, unavailable/denied/no-day states and responsive forms. Reviewed synthetic 320px/1440px public-detail screenshots. Final normal build restored localhost:3000 after synthetic fixture tests. These checks do not execute real NestJS/Atlas/media-copy/inventory/time-zone transactions or production HTTPS; no real integration or frontend CI success is claimed. No private .env content, credentials, shared writes, live booking/Stripe/FX operation, teammate code copy or merge occurred. MK/Adham booking-page wiring remains pending reviewed modules; no fabricated destination link or booking flow is supplied. Existing generated frontend/AGENTS.md remains untouched and outside the commit. Commit/push/PR status is verified separately in the delivery report; no auto-merge.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: Codex
+Related requirements / scope: M2 H7 / GitHub #56 Phase A, H3 PR #60 integration prerequisite
+Prompt / request (chronological paraphrase): Merge latest develop into feature/m2-h3-checkout, carefully resolve conflicts while preserving H2/H4/H5/H6 and Stripe checkout, verify the combined suite and sensitive transport/configuration boundaries, then commit/push the existing H3 branch. Do not auto-merge PR #60 or begin a release-ready H7 baseline before H3 review and merge.
+How AI output was used: Inspected current GitHub/local state and issue #56, merged develop 5341619 into H3 f430e48, and reconciled all six conflicts in manifests/lockfile, fixture dispatch, CSS, README and this history. Preserved both sets of dependencies and complete CSS media-query boundaries; retained develop's shared API client including credential-check 401 opt-out, blob support and early 204 handling. Added cross-feature browser regressions for one serialized access refresh during checkout and H2 password-change 204 revocation of open checkout across tabs, followed by explicit login/fresh consent. Expanded checkout widths to 320/375/768/1440, documented the integration/remaining release gate, and kept existing checkout, accounts, administration and private/public itineraries together without backend changes or copying teammate branches.
+Verification and limits: Clean npm ci passed (364 packages installed, 365 audited, zero reported vulnerabilities), lint with zero warnings, strict typecheck and normal production build passed on Node 24.21.0. All 158 combined controlled tests passed (45 contract, 113 Chromium): 129 develop checks, 27 H3 checks and two added integration regressions. The initial run found an incorrect test baseline because fixture expiry resets counters; corrected the test and reran the full suite successfully. Reviewed synthetic checkout screenshots at 375px and 1440px. Verified final normal rewrite to localhost:3000 and absence of the synthetic publishable key in normal client/server route output. Develop remained 5341619 on a final fetch. The inherited ESLint 9 deprecation and color notices remain; no frontend CI or real integration success is claimed. Tests use synthetic HTTP/Stripe-script fixtures, not genuine NestJS/Atlas, signed webhooks, Stripe-hosted Elements/3DS or production HTTPS. No private .env content, shared database, real payment/refund/booking/FX operation, main/M1 tag change or teammate PR merge occurred. Existing generated frontend/AGENTS.md remains excluded. PR #60 is updated for review; H7 Phase B waits for its reviewed merge and available reviewed teammate modules. Commit/push/PR state is verified separately in the delivery report.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: ChatGPT
+Related requirements / scope: M2 H7 flight integration, PR #58 (Adham), PAY-01/02/03/04, itinerary-derived flight handoff
+Prompt / request (chronological paraphrase): Review Adham's flight work, reconcile with the latest develop, connect the shared checkout and refund-status UI, run regression checks and merge only if safe.
+How AI output was used: Resolved four conflicts preserving both contributors' AI logs, shared navigation, authenticated image/PDF/CSV transport and the credential-check 401 opt-out. Connected active flight holds and booking history to H3 checkout; exposed only owner-visible internal payment IDs through the existing booking view so the shared payment/refund status route can be opened. Connected itinerary-derived results to flight details or round-trip route selection, retaining canonical airport codes, dates and party criteria. Fixed responsive navigation wrapping and added controlled handoff tests and an actual HTTP/DB assertion of the owner payment reference.
+Verification and limits: Backend unit and targeted flight/payment/roster integration tests run against disposable local MongoDB with local TCP only. Frontend tests use synthetic API outcomes and a controlled Stripe boundary, not live Stripe or Atlas. Shared teammate airport picker and notification UI are still absent from develop; the official-reference-backed fallback remains until those contributions land. No private credentials, shared database writes or real Stripe operations were used.
+================================================
+
+================================================
+Date: 2026-12-08
+Student: Hassib
+Tool: ChatGPT
+Related requirements / scope: M2 notifications and audit history integration, PR #64 (Omar), GEN-01, admin action history
+Prompt / request (chronological paraphrase): Review Omar's submitted contribution against the current backend and frontend, and merge if suitable.
+How AI output was used: Reviewed notification ownership and pagination DTOs, admin-only committed action history contract, cookie/session transport, and fixture tests. Retained Omar's original contribution and added targeted integration corrections: validated links to the already-merged flight booking route, reset audit filters, recover the last unread page, constrain the mobile notification preview, refresh unread count safely, and key private inbox state by the authenticated identity. Extended contract and browser regression coverage for route links, mobile layout, filters, pagination, role denial and cross-tab identity changes. No hotel route was invented and no backend behavior was changed.
+Verification and limits: Existing develop backend CI passed. Frontend verification uses synthetic HTTP fixtures, not real Atlas, Stripe or live event delivery; final team acceptance remains pending. No private .env or credentials were used, and no shared database writes were performed.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib (integration assistance for Kuwaity)
+Tool: ChatGPT
+Related requirements / scope: M2 PR #66, GEN-12, FLT-02; shared selectors in HTL-01/11, ITN-01/05/10/18, ACC-09
+Prompt / request: Finish Kuwaity's incomplete reference frontend, test and merge if suitable.
+How AI output was used: Preserved Kuwaity's initial typed API adapter and integrated latest develop, corrected country and airport response fields, validated public response and pagination contracts and supported filters, centralized the existing official-data lookups, moved shared reference/currency controls into a common module, and added searchable official IATA/time-zone options for flight search and moderator scheduling. Connected existing hotel, traveler, itinerary and profile consumers to the shared controls. Added focused contract/browser tests and usage documentation. No backend business rules or official CSV data were changed.
+Verification and limits: Local frontend lint/typecheck/build and controlled browser/contract regression tests; real NestJS reference/profile integration tests use a disposable MongoDB replica set, not shared Atlas. The controlled browser fixture does not establish real Stripe or production service behavior. No private credentials or real user records were used. Kuwaity's original commit remains in history; the completion/integration is AI-assisted.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib (integration assistance)
+Tool: ChatGPT
+Related requirements / scope: PR #65 (MK hotels/community) and integrated demo setup
+Prompt / request: Review and merge MK's completed hotels, blog and moderation frontend, then prepare Stripe test-mode and a historical hotel review demonstration.
+How AI output was used: Reviewed the contribution and integration with shared checkout and notifications, merged the reviewed PR, connected hotel notification links, and added a disposable-demo-only synthetic historical hotel stay/review seed and documented Stripe sandbox setup. No synthetic payment or refund was fabricated.
+Verification and limits: Regression and isolated HTTP/database tests were used for the reviewed code. Actual shared Atlas credentials and current Stripe test account configuration were not accessed; the genuine M2 payment demonstration remains an operator acceptance step.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib
+Tool: ChatGPT
+Related requirements / scope: M2 H7 final integration, FLT-01, HTL-01, ITN-18 and GEN-12
+Prompt / request: Perform all final checks and tests, fix remaining work and complete the integrated project.
+How AI output was used: Reviewed the integrated develop baseline, filled the missing admin provider creation forms (hotel with official country/city, airline with uploaded logo), added date/guest-preserving links from itinerary hotel search to hotel details, removed a redundant disabled navigation item, added controlled regression tests, frontend CI, exact-commit M2 packaging workflow and final README/checklist. Preserved all existing domain logic and Git contributions; no direct changes to main.
+Verification and limits: Backend lint, typecheck, build, 209 unit and 666 isolated HTTP/database tests passed; reference validation passed. The original integrated frontend passed 191 tests. A real browser smoke used a temporary local replica set and the actual Next/Nest apps for registration, traveler/admin login, preferred currency, role denial, hotel creation, airline logo upload, both moderator provisions, mandatory first-login password changes, assigned profiles and Swagger. Stabilized an intermittent pre-existing reload/cookie regression by waiting for the completed identity response while retaining the original cookie assertions. Frontend CI tests controlled HTTP fixtures rather than real Stripe; actual shared Atlas/Stripe/FX setup and instructor acceptance remain outstanding. No private credentials, real payments, shared database mutations or submission upload were performed.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Hassib (acceptance review)
+Tool: ChatGPT / Codex
+Related requirements / scope: Milestone 2 H7, issues #50-56, PR #68; Atlas, Stripe sandbox, FX and four-role acceptance
+Prompt / request: Perform the final acceptance review on latest develop, exercise actual external services and role workflows with synthetic data, inspect open criteria/CI/documentation, and report PASS/FAIL and submission readiness without merging main or exposing credentials.
+How AI output was used: Built and ran the integrated applications; prepared temporary credential-safe acceptance harnesses; exercised live Atlas persistence/reference endpoints, real browser registration and four-role login/forced password changes, authorization/session refresh/lockout/logout, provider/inventory and administration APIs, hotel/flight policy-payment/refund APIs, itinerary/media/public clone and actual FX conversion, community moderation, notifications and audit. Reviewed the seven open issues, official rendering guidance and exact-commit CI/PR state. Added a dated acceptance report, selected sanitized evidence and README pointers on a separate documentation branch. No application source was changed for this review.
+Verification and limits: Tested develop b0fa4298c8e049bb5b0cf02480e2ca011fe7c2e5. Actual Atlas readiness returned 200/connected. Genuine Stripe sandbox payments, signed webhooks, Confirmed references, persisted application refunds and notifications passed for both booking types using API-assisted pm_card_visa confirmation; actual frontend flight cancellation passed. Hosted card inputs did not render with the installed Stripe.js release, so successful normal Elements checkout is NOT claimed. An initial flight harness timeout used the wrong persisted reference property; a corrected end-to-end service retest passed without backend changes. Three successful USD 1 test charges were fully refunded; three unpaid intents were cancelled; no live keys, real money or existing-record deletion were used. Actual FX returned a previous-day EUR rate and converted USD 10 to EUR 9.29 with stale=true/fallback=false. Four role shells were checked at 375/768/1440 pixels; not every domain form was walked live. Positive completed-stay review/reply remains unverified because the shared database is outside the dedicated historical-demo guard. Exact-commit CI passed 193 frontend, 209 backend unit and 666 isolated HTTP/database tests; these controlled tests are not external-service proof. Private env values were consumed only for authorized runtime checks and were not printed/committed; the user explicitly approved only local webhook-secret alignment and server restart. Recommendation NOT READY; PR #68/main remain unmerged and no GIU submission was performed.
+================================================

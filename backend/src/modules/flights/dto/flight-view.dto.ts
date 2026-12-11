@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { AccountsQueryDto } from '../../administration/dto/accounts-query.dto';
 import { CreateFlightCabinDto } from './create-flight-cabin.dto';
 import { FLIGHT_STATUSES } from '../schemas/flight.schema';
 
@@ -22,4 +23,20 @@ export class FlightViewDto {
   @ApiProperty({ type: [FlightCabinViewDto] }) cabins!: FlightCabinViewDto[];
   @ApiProperty({ type: String, format: 'date-time' }) createdAt!: string;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt!: string;
+}
+
+export class AssignedFlightsQueryDto extends PickType(AccountsQueryDto, [
+  'page',
+] as const) {}
+
+class AssignedFlightPageMetaDto {
+  @ApiProperty() page!: number;
+  @ApiProperty({ enum: [10] }) limit!: number;
+  @ApiProperty() total!: number;
+  @ApiProperty() totalPages!: number;
+}
+
+export class AssignedFlightsPageDto {
+  @ApiProperty({ type: [FlightViewDto] }) data!: FlightViewDto[];
+  @ApiProperty({ type: AssignedFlightPageMetaDto }) meta!: AssignedFlightPageMetaDto;
 }

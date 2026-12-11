@@ -575,6 +575,7 @@ describe('Adham flight domain with real Hassib payments, administration and Omar
       await traveler.get('/api/flight-bookings/' + bookingId).expect(200)
     ).body;
     expect(booking.status).toBe('Confirmed');
+    expect(booking.paymentId).toBe(payment.id);
     expect(booking.reference).toMatch(/^FLT-/);
     const ticket = await traveler
       .get('/api/flight-bookings/' + bookingId + '/e-ticket')

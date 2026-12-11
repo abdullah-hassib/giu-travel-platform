@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -82,6 +83,16 @@ export class PostsController {
     return this.posts.mine(user, query.page);
   }
 
+  @Get('mine/:id')
+  @Authenticated('traveler')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'BLG-04: one of my posts (drafts and hidden ones too), for editing',
+  })
+  mineOne(@CurrentUser() user: PublicUser, @Param() params: IdParamDto) {
+    return this.posts.mineOne(user, params.id);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary:
@@ -134,6 +145,16 @@ export class PostsController {
     @Body() dto: CommentDto,
   ) {
     return this.comments.create(user, params.id, dto);
+  }
+
+  @Get(':id/like')
+  @Authenticated('traveler')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'BLG-06: whether I like this post, with the current like count',
+  })
+  likeStatus(@CurrentUser() user: PublicUser, @Param() params: IdParamDto) {
+    return this.posts.likeStatus(user, params.id);
   }
 
   @Post(':id/like')

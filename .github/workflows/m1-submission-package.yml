@@ -1,9 +1,6 @@
 name: Milestone 1 source submission package
 
 on:
-  push:
-    branches: [main]
-  create:
   workflow_dispatch:
 
 permissions:
@@ -11,8 +8,8 @@ permissions:
 
 jobs:
   package-source:
-    name: Archive the exact main release commit
-    if: github.ref == 'refs/heads/main'
+    name: Archive the historical M1 release commit
+    if: github.ref == 'refs/tags/m1-backend-submission-2026-11-20'
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -47,7 +44,7 @@ jobs:
           cat > RELEASE_MANIFEST.txt <<EOF
           Project: GIU Travel Planning and Booking Platform
           Scope: Milestone 1 NestJS backend (plus approved HTL-26 bonus)
-          Release branch: main
+          Release tag: m1-backend-submission-2026-11-20
           Full source commit SHA: ${GITHUB_SHA}
           Archive: ${archive}
           Archive checksum: $(sha256sum "$archive" | cut -d' ' -f1)

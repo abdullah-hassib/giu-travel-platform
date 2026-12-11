@@ -105,6 +105,20 @@ export class HotelsService {
     }
   }
 
+  /**
+   * The moderator's own hotel, even when deactivated, so the workspace can show it.
+   * Mirrors GET /airlines/assigned for airline moderators.
+   */
+  async assigned(user: PublicUser) {
+    const assignment = await this.connection
+      .collection('moderator_assignments')
+      .findOne({ userId: new Types.ObjectId(user.id), providerType: 'hotel' });
+    if (!assignment) {
+      throw new ForbiddenException('A hotel moderator assignment is required');
+    }
+    return hotelView(await this.findOrFail(String(assignment.providerId)));
+  }
+
   async findOrFail(hotelId: string): Promise<StoredHotel> {
     const hotel = await this.hotels.findById(hotelId).lean();
     if (!hotel) throw new NotFoundException('Hotel not found');

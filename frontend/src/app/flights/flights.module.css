@@ -1,0 +1,86 @@
+.page {
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.heading {
+  margin-bottom: 1.5rem;
+}
+
+.panel,
+.result {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.panel,
+.results,
+.result {
+  display: grid;
+  gap: 1rem;
+}
+
+.results {
+  margin-top: 2rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+}
+
+.panel select {
+  width: 100%;
+  background: white;
+  border: 1px solid #aabbb3;
+  border-radius: 7px;
+  padding: .8rem 1rem;
+  font: inherit;
+  font-size: .9rem;
+  color: var(--ink);
+}
+
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 2rem;
+}
+
+.cabins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cabins li {
+  display: grid;
+  gap: .3rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.bookingFields {
+  display: grid;
+  gap: 1rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.panel legend {
+  font-weight: 600;
+  padding-inline: .35rem;
+}
+
+.results[hidden] {
+  display: none;
+}

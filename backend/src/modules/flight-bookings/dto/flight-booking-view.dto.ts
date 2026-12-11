@@ -56,6 +56,12 @@ export class FlightBookingViewDto {
     description: 'Generated only after verified payment',
   })
   reference!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Owner payment reference for status lookup',
+  })
+  paymentId!: string | null;
   @ApiProperty({ enum: FLIGHT_BOOKING_STATUSES }) status!: string;
   @ApiProperty({ type: [FlightSegmentViewDto] })
   segments!: FlightSegmentViewDto[];

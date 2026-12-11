@@ -31,6 +31,28 @@ export class FlightsService {
     private readonly events: DomainEventPublisherService,
   ) {}
 
+  async listAssigned(moderatorId: string, page: number) {
+    const airlineId = await this.ownership.assertAssigned(moderatorId);
+    const filter = { airlineId };
+    const limit = 10;
+    const [flights, total] = await Promise.all([
+      this.flights.find(filter)
+        .sort({ departureAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec(),
+      this.flights.countDocuments(filter).exec(),
+    ]);
+    const now = new Date();
+    const data = flights.map((flight) => ({
+      ...flight.toJSON(),
+      status: flight.status === 'Scheduled' && flight.departureAt <= now
+        ? 'Departed'
+        : flight.status,
+    }));
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  }
+
   async createForModerator(
     moderatorId: string,
     dto: CreateFlightDto,

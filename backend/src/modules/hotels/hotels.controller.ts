@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -82,6 +83,17 @@ export class HotelsController {
   })
   search(@Query() query: HotelSearchDto) {
     return this.hotels.search(query);
+  }
+
+  @Get('assigned')
+  @Authenticated('hotel_moderator')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary:
+      "HTL-01: the signed-in hotel moderator's assigned hotel (also when deactivated)",
+  })
+  assigned(@CurrentUser() user: PublicUser) {
+    return this.hotels.assigned(user);
   }
 
   @Get(':id')
