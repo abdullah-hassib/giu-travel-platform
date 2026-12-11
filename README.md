@@ -14,6 +14,8 @@ Use tested feature branches and reviewed merges into develop. Keep private .env 
 
 All five M2 team contributions are integrated on `develop`: accounts, administration, itineraries and shared checkout (Hassib), flight workflows (Adham), notifications and audit history (Omar), hotels/blog/moderation (MK), and official reference controls (Kuwaity). Use the **same integrated commit** for both applications; the M1 backend does not contain all new read endpoints.
 
+The [December 11 acceptance review](docs/M2_ACCEPTANCE_REVIEW_2026-12-11.md) records actual Atlas, Stripe sandbox and FX results separately from controlled tests. Its recommendation is **NOT READY**: API-assisted payments/refunds passed, but normal hosted-card checkout and the complete operator demonstration still require acceptance. PR #68 remains draft and unmerged.
+
 ### Quick start (Windows PowerShell; Node 24)
 
 1. From the repository root, open a terminal in `backend/`, run `npm ci`, copy `.env.example` to `.env` only if no private file exists, and configure your private replica-set MongoDB URI. See [backend setup](backend/README.md) for admin bootstrap and official reference seed instructions.

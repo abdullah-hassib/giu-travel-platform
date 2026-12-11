@@ -1,0 +1,618 @@
+{
+  "date": "2026-12-11",
+  "repository": "abdullah-hassib/giu-travel-platform",
+  "testedBranch": "develop",
+  "testedCommit": "b0fa4298c8e049bb5b0cf02480e2ca011fe7c2e5",
+  "recommendation": "NOT READY",
+  "evidenceType": "Actual external service responses and persisted synthetic acceptance records, not mocks",
+  "paymentLimit": "API-assisted pm_card_visa confirmation; normal hosted card entry failed acceptance",
+  "atlasConnection": {
+    "check": "MongoDB Atlas TLS replica-set ping",
+    "result": "PASS",
+    "atlasHostname": true,
+    "tls": true,
+    "replicaSet": true,
+    "ping": 1
+  },
+  "checks": [
+    {
+      "check": "new synthetic admin bootstrap",
+      "result": "PASS",
+      "evidence": {
+        "role": "admin",
+        "id": "6b1bd87811fa6bb45a1e8c39",
+        "home": "/admin",
+        "mustChangePassword": false
+      }
+    },
+    {
+      "check": "traveler actual registration and login",
+      "result": "PASS",
+      "evidence": {
+        "role": "traveler",
+        "id": "6b1bd87c165510efea513995",
+        "home": "/my",
+        "mustChangePassword": false
+      }
+    },
+    {
+      "check": "second synthetic traveler",
+      "result": "PASS",
+      "evidence": {
+        "role": "traveler",
+        "id": "6b1bd87e165510efea5139b6",
+        "home": "/my",
+        "mustChangePassword": false
+      }
+    },
+    {
+      "check": "Atlas readiness and official reference APIs",
+      "result": "PASS",
+      "evidence": {
+        "http": 200,
+        "database": "connected",
+        "atlasHostname": true,
+        "tls": true,
+        "counts": {
+          "countries": 8,
+          "cities": 8,
+          "airports": 8,
+          "attractions": 8,
+          "currencies": 7
+        }
+      }
+    },
+    {
+      "check": "administrator creates synthetic providers",
+      "result": "PASS",
+      "evidence": {
+        "hotelId": "6b1bd884165510efea5139ed",
+        "airlineId": "6b1bd885165510efea5139f6",
+        "hotelHttp": 201,
+        "airlineHttp": 201,
+        "actualLogoUpload": true
+      }
+    },
+    {
+      "check": "administrator provisions both assigned moderators",
+      "result": "PASS",
+      "evidence": {
+        "hotelModeratorId": "6b1bd887165510efea513a04",
+        "airlineModeratorId": "6b1bd889165510efea513a1c"
+      }
+    },
+    {
+      "check": "hotel moderator forced password workflow",
+      "result": "PASS",
+      "evidence": {
+        "role": "hotel_moderator",
+        "forcedProtectedHttp": 403,
+        "passwordChangeHttp": 204,
+        "relogin": true
+      }
+    },
+    {
+      "check": "airline moderator forced password workflow",
+      "result": "PASS",
+      "evidence": {
+        "role": "airline_moderator",
+        "forcedProtectedHttp": 403,
+        "passwordChangeHttp": 204,
+        "relogin": true
+      }
+    },
+    {
+      "check": "hotel moderator profile policies and real inventory",
+      "result": "PASS",
+      "evidence": {
+        "assignedHotel": "6b1bd884165510efea5139ed",
+        "roomId": "6b1bd899165510efea513af1",
+        "priceMinor": 100
+      }
+    },
+    {
+      "check": "airline moderator profile policies and flight inventory",
+      "result": "PASS",
+      "evidence": {
+        "assignedAirline": "6b1bd885165510efea5139f6",
+        "flightId": "6b1bd8a1165510efea513b3f"
+      }
+    },
+    {
+      "check": "backend role and assignment authorization",
+      "result": "PASS",
+      "evidence": {
+        "travelerAdmin": 403,
+        "hotelModeratorAirline": 403,
+        "airlineModeratorHotel": 403
+      }
+    },
+    {
+      "check": "administrator own-demo account and provider controls",
+      "result": "PASS",
+      "evidence": {
+        "suspend": 204,
+        "revokedSession": 401,
+        "reactivate": 204,
+        "providerDeactivate": 204,
+        "hiddenPublicHotel": 404,
+        "accountPageLimit": 10
+      }
+    },
+    {
+      "check": "traveler live responsive home",
+      "result": "PASS",
+      "evidence": {
+        "role": "traveler",
+        "widths": [
+          375,
+          768,
+          1440
+        ],
+        "heading": "Welcome back,M2 Final Acceptance mxivnp6j."
+      }
+    },
+    {
+      "check": "admin live responsive home",
+      "result": "PASS",
+      "evidence": {
+        "role": "admin",
+        "widths": [
+          375,
+          768,
+          1440
+        ],
+        "heading": "Welcome back,Platform Administrator."
+      }
+    },
+    {
+      "check": "hotel_moderator live responsive home",
+      "result": "PASS",
+      "evidence": {
+        "role": "hotel_moderator",
+        "widths": [
+          375,
+          768,
+          1440
+        ],
+        "heading": "Welcome back,M2 hotel_moderator mxivnp6j."
+      }
+    },
+    {
+      "check": "airline_moderator live responsive home",
+      "result": "PASS",
+      "evidence": {
+        "role": "airline_moderator",
+        "widths": [
+          375,
+          768,
+          1440
+        ],
+        "heading": "Welcome back,M2 airline_moderator mxivnp6j."
+      }
+    },
+    {
+      "check": "hotel actual Stripe test payment",
+      "result": "PASS",
+      "evidence": {
+        "bookingId": "6b1bd8b6165510efea513c28",
+        "paymentId": "6b1bd8bb165510efea513c56",
+        "status": "succeeded",
+        "livemode": false,
+        "amountReceived": 100,
+        "confirmation": "official Stripe API test method; not hosted UI"
+      }
+    },
+    {
+      "check": "hotel signed settlement and persistence",
+      "result": "PASS",
+      "evidence": {
+        "bookingId": "6b1bd8b6165510efea513c28",
+        "status": "Confirmed",
+        "reference": "HTL-8B900E51",
+        "eventId": "evt_3UlRclFSoz3dgVpv0uINFZkB",
+        "eventStatus": "processed"
+      }
+    },
+    {
+      "check": "real hotel booking and API-assisted Stripe cancellation/refund",
+      "result": "PASS",
+      "evidence": {
+        "bookingId": "6b1bd8b6165510efea513c28",
+        "status": "Cancelled",
+        "refundId": "6b1bd8c5165510efea513cae",
+        "refundStatus": "Refunded",
+        "stripeRefundStatus": "succeeded",
+        "amountMinor": 100,
+        "refundEvent": "evt_3UlRclFSoz3dgVpv0vbdOn0E"
+      }
+    },
+    {
+      "check": "flight actual Stripe test payment",
+      "result": "PASS",
+      "evidence": {
+        "bookingId": "6b1bd8cc165510efea513cf7",
+        "paymentId": "6b1bd8d0165510efea513d26",
+        "status": "succeeded",
+        "livemode": false,
+        "amountReceived": 100,
+        "confirmation": "official Stripe API test method; not hosted UI"
+      }
+    },
+    {
+      "check": "itinerary days activity photo budgets publication and independent clone",
+      "result": "PASS",
+      "evidence": {
+        "itineraryId": "6b1bd942165510efea513f61",
+        "dayCount": 2,
+        "photoUploadHttp": 201,
+        "publicAuthor": "M2 Final Acceptance mxivnp6j",
+        "cloneId": "6b1bd94b165510efea513fd3",
+        "clonePrivate": true,
+        "foreignPrivateHttp": 404
+      }
+    },
+    {
+      "check": "actual FX retrieval conversion and persisted cache",
+      "result": "PASS",
+      "evidence": {
+        "providerHttp": 200,
+        "providerDate": "2026-12-10T23:59:00.000Z",
+        "providerEur": 0.9293331605,
+        "converted": {
+          "currency": "EUR",
+          "totalMinor": 929,
+          "byCategory": {
+            "food": 929,
+            "accommodation": 0,
+            "in_city_transport": 0,
+            "activities": 0,
+            "intercity_transport": 0
+          },
+          "byDay": [
+            {
+              "dayId": "6b1bd944165510efea513f76",
+              "dayNumber": 1,
+              "date": "2027-01-20",
+              "totalMinor": 929,
+              "byCategory": {
+                "food": 929,
+                "accommodation": 0,
+                "in_city_transport": 0,
+                "activities": 0,
+                "intercity_transport": 0
+              }
+            },
+            {
+              "dayId": "6b1bd943165510efea513f6a",
+              "dayNumber": 2,
+              "date": "2027-01-21",
+              "totalMinor": 0,
+              "byCategory": {
+                "food": 0,
+                "accommodation": 0,
+                "in_city_transport": 0,
+                "activities": 0,
+                "intercity_transport": 0
+              }
+            }
+          ],
+          "rateDate": "2026-12-10",
+          "fetchedAt": "2026-12-11T11:06:54.368Z",
+          "fallback": false,
+          "stale": true,
+          "source": "FXRatesAPI"
+        },
+        "cachePersisted": true
+      }
+    },
+    {
+      "check": "backend-derived itinerary hotel and flight integration",
+      "result": "PASS",
+      "evidence": {
+        "hotelSelection": {
+          "cityId": "cairo",
+          "firstDayNumber": 2,
+          "dayCount": 1,
+          "checkIn": "2027-01-21",
+          "checkOut": "2027-01-22"
+        },
+        "flightSelection": {
+          "cityId": "paris",
+          "destinationAirportCodes": [
+            "CDG"
+          ],
+          "departureDate": "2027-01-20",
+          "returnDate": null
+        }
+      }
+    },
+    {
+      "check": "real blog comment report and administrator moderation",
+      "result": "PASS",
+      "evidence": {
+        "postId": "6b1bd953165510efea51402b",
+        "commentId": "6b1bd955165510efea514034",
+        "reportId": "6b1bd957165510efea514050",
+        "publicAfterHideHttp": 404,
+        "existingContentDeleted": false
+      }
+    },
+    {
+      "check": "real notifications and audit history",
+      "result": "PASS",
+      "evidence": {
+        "notificationApiHttp": 200,
+        "notificationCount": 5,
+        "notificationTypes": [
+          "booking.confirmed",
+          "refund.status_changed",
+          "refund.status_changed",
+          "booking.cancelled",
+          "booking.confirmed"
+        ],
+        "atlasNotificationCount": 5,
+        "auditApiHttp": 200,
+        "ownActorAuditCount": 9
+      }
+    },
+    {
+      "check": "review eligibility for a future/cancelled booking",
+      "result": "PASS",
+      "evidence": {
+        "http": 409,
+        "positiveCompletedStayReview": "Not demonstrated: no historical completion was fabricated"
+      }
+    },
+    {
+      "check": "positive completed-stay review/reply operator acceptance",
+      "result": "FAIL",
+      "evidence": {
+        "reason": "New acceptance stays are future/cancelled; a legitimate Completed stay or approved dedicated historical demo fixture is required. No past payment/completion is fabricated."
+      }
+    },
+    {
+      "check": "cookie and browser storage safety",
+      "result": "PASS",
+      "evidence": {
+        "cookieFlags": [
+          {
+            "name": "giu_session",
+            "httpOnly": true,
+            "sameSite": "Strict",
+            "path": "/api"
+          },
+          {
+            "name": "giu_refresh",
+            "httpOnly": true,
+            "sameSite": "Strict",
+            "path": "/api"
+          }
+        ],
+        "browserStorage": {
+          "local": 0,
+          "session": 0
+        }
+      }
+    },
+    {
+      "check": "actual frontend logout revokes cookie session",
+      "result": "PASS",
+      "evidence": {
+        "logoutHttp": 204,
+        "remainingSessionCookies": 0
+      }
+    },
+    {
+      "check": "flight charge cleanup only",
+      "result": "PASS",
+      "evidence": {
+        "stripeRefundStatus": "succeeded",
+        "amountMinor": 100,
+        "applicationRefundVerified": false
+      }
+    },
+    {
+      "check": "disable only newly bootstrapped acceptance administrator",
+      "result": "PASS",
+      "evidence": {
+        "modified": 1,
+        "preexistingAccountsModified": false
+      }
+    }
+  ],
+  "supersededFlightHarness": {
+    "originalResult": "FAIL: timed out waiting for persisted reference",
+    "cause": "Harness polled MongoDB reference instead of bookingReference; API projects reference correctly",
+    "applicationFixRequired": false,
+    "retainedBookingId": "6b1bd8cc165510efea513cf7",
+    "cleanup": "Direct Stripe full refund only; not application-refund evidence. Original retained booking may remain Confirmed.",
+    "resolution": "Fresh corrected flight service retest below passed including actual frontend cancellation"
+  },
+  "correctedFlightRetest": {
+    "source": "actual Atlas/Nest/Next/Stripe; no mocked responses",
+    "confirmation": "API-assisted official test PaymentMethod",
+    "checks": [
+      {
+        "check": "realFlightHold",
+        "http": 201,
+        "bookingId": "6b1bda23165510efea5143c7"
+      },
+      {
+        "check": "actualStripePayment",
+        "paymentId": "6b1bda28165510efea5143ec",
+        "status": "succeeded",
+        "livemode": false,
+        "amountReceived": 100
+      },
+      {
+        "check": "signedSettlementAndReference",
+        "http": 200,
+        "bookingId": "6b1bda23165510efea5143c7",
+        "status": "Confirmed",
+        "storedBookingReference": "FLT-2BFAB2F482E3",
+        "apiReference": "FLT-2BFAB2F482E3",
+        "eventId": "evt_3UlRieFSoz3dgVpv0T9ryuIT",
+        "eventStatus": "processed"
+      },
+      {
+        "check": "realETicketDownload",
+        "http": 200,
+        "contentType": "application/pdf",
+        "bytes": 8103
+      },
+      {
+        "check": "realFrontendCancellation",
+        "http": 200,
+        "bookingId": "6b1bda23165510efea5143c7"
+      },
+      {
+        "check": "realApplicationAndStripeRefund",
+        "bookingId": "6b1bda23165510efea5143c7",
+        "bookingStatus": "Cancelled",
+        "refundId": "6b1bda3b165510efea514494",
+        "applicationStatus": "Refunded",
+        "stripeStatus": "succeeded",
+        "amountMinor": 100,
+        "refundEventId": "evt_3UlRieFSoz3dgVpv0L58LSl8"
+      },
+      {
+        "check": "correspondingFlightNotifications",
+        "count": 3,
+        "types": [
+          "booking.confirmed",
+          "refund.status_changed",
+          "booking.cancelled"
+        ],
+        "resourceIds": [
+          "6b1bda23165510efea5143c7",
+          "6b1bda3b165510efea514494",
+          "6b1bda23165510efea5143c7"
+        ]
+      }
+    ],
+    "complete": true
+  },
+  "actualAuth": {
+    "actualBackend": true,
+    "checks": [
+      {
+        "check": "actual cross-tab expired-access refresh",
+        "refreshRequests": 1,
+        "passed": true
+      },
+      {
+        "check": "actual forbidden role",
+        "http": 403,
+        "extraRefreshRequests": 0
+      },
+      {
+        "check": "logout and cross-tab identity",
+        "http": 204
+      },
+      {
+        "check": "cross-tab logout redirect",
+        "passed": true
+      },
+      {
+        "check": "actual five-failure lockout",
+        "attempts": [
+          401,
+          401,
+          401,
+          401,
+          429
+        ],
+        "validPasswordDuringLockoutHttp": 429,
+        "lockedUntilPersisted": true,
+        "remainingMinutes": 15
+      }
+    ]
+  },
+  "cleanup": [
+    {
+      "paymentId": "6b1b3972a35535c1ba5510d5",
+      "status": "canceled",
+      "livemode": false,
+      "receivedMinor": 0,
+      "refundedMinor": 0
+    },
+    {
+      "paymentId": "6b1b3b77a35535c1ba551a6a",
+      "status": "canceled",
+      "livemode": false,
+      "receivedMinor": 0,
+      "refundedMinor": 0
+    },
+    {
+      "paymentId": "6b1b3eb6a35535c1ba552c28",
+      "status": "canceled",
+      "livemode": false,
+      "receivedMinor": 0,
+      "refundedMinor": 0
+    },
+    {
+      "paymentId": "6b1bd8bb165510efea513c56",
+      "status": "succeeded",
+      "livemode": false,
+      "receivedMinor": 100,
+      "refundedMinor": 100
+    },
+    {
+      "paymentId": "6b1bd8d0165510efea513d26",
+      "status": "succeeded",
+      "livemode": false,
+      "receivedMinor": 100,
+      "refundedMinor": 100
+    },
+    {
+      "paymentId": "6b1bda28165510efea5143ec",
+      "status": "succeeded",
+      "livemode": false,
+      "receivedMinor": 100,
+      "refundedMinor": 100
+    }
+  ],
+  "stripeConfiguration": {
+    "backendTestAuthentication": true,
+    "livemode": false,
+    "frontendPublishableConfigured": true,
+    "frontendBackendAccountMatch": true,
+    "signedListenerMatched": true,
+    "listenerCommand": "stripe listen --all-snapshot --forward-to http://localhost:3000/api/payments/webhook"
+  },
+  "ci": [
+    {
+      "workflow": "Frontend CI",
+      "runId": 48664640418,
+      "conclusion": "success",
+      "tests": 193,
+      "externalServiceProof": false
+    },
+    {
+      "workflow": "Backend CI",
+      "runId": 48664640367,
+      "conclusion": "success",
+      "unitTests": 209,
+      "httpDatabaseTests": 666,
+      "externalServiceProof": false
+    }
+  ],
+  "pr68": {
+    "base": "main",
+    "head": "develop",
+    "headSha": "b0fa4298c8e049bb5b0cf02480e2ca011fe7c2e5",
+    "state": "open",
+    "draft": true,
+    "mergeable": true,
+    "merged": false,
+    "suitableForMain": false
+  },
+  "recordRetention": "No existing records deleted; newly bootstrapped administrator deactivated; synthetic records retained",
+  "limitations": [
+    "Hosted card entry did not render; exact root cause not isolated",
+    "Positive completed-stay review/reply not demonstrated",
+    "Not every domain form/operator UI sequence was replayed live",
+    "Responsive live checks cover four role shells, not every page"
+  ]
+}
