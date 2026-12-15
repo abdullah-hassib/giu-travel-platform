@@ -12,7 +12,9 @@ Use tested feature branches and reviewed merges into develop. Keep private .env 
 
 ## Milestone 2 integrated application
 
-All five M2 team contributions are integrated on `develop`: accounts, administration, itineraries and shared checkout (Hassib), flight workflows (Adham), notifications and audit history (Omar), hotels/blog/moderation (MK), and official reference controls (Kuwaity). Use the **same integrated commit** for both applications; the M1 backend does not contain all new read endpoints.
+The five primary M2 workstreams are integrated on `develop`: accounts, administration, itineraries and shared checkout (Hassib), flight workflows (Adham), notifications and audit history (Omar), hotels/blog/moderation (MK), and official reference controls (Kuwaity). Use the **same integrated commit** for both applications; the M1 backend does not contain all new read endpoints.
+
+**Additional team collaboration:** [Norhan](https://github.com/norhannabeih) contributed to authentication, [Yasmeen](https://github.com/yasmeenahmedd) to hotels, and [Habiba Abdelgawad](https://github.com/HabibaAdbelgawad) to flights. These acknowledgments complement the primary workstream assignments; see [team contributions](docs/TEAM_CONTRIBUTIONS.md).
 
 The [December 11 acceptance review](docs/M2_ACCEPTANCE_REVIEW_2026-12-11.md) records actual Atlas, Stripe sandbox and FX results separately from controlled tests. Its recommendation is **NOT READY**: API-assisted payments/refunds passed, but normal hosted-card checkout and the complete operator demonstration still require acceptance. PR #68 remains draft and unmerged.
 
